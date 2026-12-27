@@ -465,6 +465,21 @@
     .ai-attachment .btn{min-height:28px;padding:0 6px}
     .ai-composer-tools .btn{min-width:36px;padding:0 6px}
     .ai-composer-tools .btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
+    .ai2-rules-wrap{position:relative}
+    .ai2-rules-wrap .ai2-rules-ta{padding-right:38px}
+    .ai2-rules-actions{position:absolute;right:5px;top:5px;display:flex;flex-direction:column;gap:4px;z-index:2}
+    .ai2-rules-ico{min-height:24px;min-width:24px;width:24px;height:24px;padding:0;font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;opacity:.88}
+    .ai-model-box{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+    .ai-model-box input{width:100%;padding-right:28px}
+    .ai-model-caret{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:26px;height:28px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:13px;border-radius:6px;padding:0}
+    .ai-model-caret:hover,.ai-model-caret[aria-expanded="true"]{color:var(--cyan-hi);background:rgba(56,189,248,.12)}
+    .ai-reas-wrap{position:relative;flex:none}
+    #ai-reasoning-btn{min-width:36px;padding:0 6px;font-size:15px}
+    #ai-reasoning-btn.has-level{border-color:var(--cyan-hi);background:rgba(6,182,212,.16);color:var(--cyan-hi)}
+    .ai-reas-pop{position:absolute;bottom:calc(100% + 6px);right:0;z-index:60;min-width:144px;padding:6px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+    .ai-reas-pop[hidden]{display:none}
+    .ai-reas-pop .ai2-seg{display:flex;flex-direction:column;gap:4px}
+    .ai-reas-pop .ai2-seg-btn{width:100%;text-align:left;padding:6px 10px;font-size:12px}
     .ai-attach-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
     #ai-vision-confirm-wrap{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
     .ai-attachment button.ai-attachment-name{border:0;background:none;color:inherit;min-width:0;padding:4px;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;text-align:left}
@@ -889,25 +904,16 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         </div>
       </div>
       <div class="field">
-        <div class="row-between" style="gap:6px;margin-bottom:4px;">
-          <label class="field-label" for="ai-shop-rules" style="margin:0;">Описание чертежа и правила цеха</label>
-          <div class="row-gap" style="gap:4px;">
-            <button type="button" class="btn" id="ai-rules-mic-btn" title="Надиктовать описание чертежа голосом (непрерывно)" style="min-height:24px;padding:0 8px;font-size:11.5px;">🎤 Диктовка</button>
-            <button type="button" class="btn btn-danger" id="ai-rules-mic-stop" hidden style="min-height:24px;padding:0 8px;font-size:11.5px;">■ Стоп</button>
-            <button type="button" class="btn" id="ai-rules-clear" title="Очистить описание" style="min-height:24px;padding:0 7px;font-size:11.5px;">✕</button>
+        <label class="field-label" for="ai-shop-rules">Описание чертежа и правила цеха</label>
+        <div class="ai2-rules-wrap">
+          <textarea id="ai-shop-rules" class="input-plain ai2-rules-ta" style="min-height:92px;" placeholder="Расскажите о чертеже словами или надиктуйте 🎤: профиль, толщина, ширина полосы, длины полок, отверстия, правила цеха (например: Ст3, K=0.35)…"></textarea>
+          <div class="ai2-rules-actions">
+            <button type="button" class="btn ai2-rules-ico" id="ai-rules-mic-btn" title="Надиктовать описание чертежа голосом (непрерывно)" aria-label="Диктовка голосом">🎤</button>
+            <button type="button" class="btn btn-danger ai2-rules-ico" id="ai-rules-mic-stop" hidden title="Остановить запись" aria-label="Остановить запись">■</button>
+            <button type="button" class="btn ai2-rules-ico" id="ai-rules-clear" title="Очистить описание" aria-label="Очистить описание">✕</button>
           </div>
         </div>
-        <textarea id="ai-shop-rules" class="input-plain ai2-rules-ta" style="min-height:92px;" placeholder="Расскажите о чертеже словами или надиктуйте 🎤: профиль, толщина, ширина полосы, длины полок, отверстия, правила цеха (например: Ст3, K=0.35)…"></textarea>
         <div id="ai-rules-voice-status" class="muted" style="font-size:11px;margin-top:2px;"></div>
-      </div>
-      <div class="field">
-        <label class="field-label">Сила размышлений (Reasoning)</label>
-        <div class="ai2-seg" id="ai-reasoning-seg">
-          <button type="button" class="ai2-seg-btn active" data-ai2-reasoning="">Авто</button>
-          <button type="button" class="ai2-seg-btn" data-ai2-reasoning="low">Низкий</button>
-          <button type="button" class="ai2-seg-btn" data-ai2-reasoning="medium">Средний</button>
-          <button type="button" class="ai2-seg-btn" data-ai2-reasoning="high">Высокий</button>
-        </div>
       </div>
       <div class="field">
         <label class="field-label">Детализация фото чертежа</label>
@@ -961,7 +967,22 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
       </div>
       <div class="ai-composer-tools">
         <button type="button" class="btn" id="ai-photo-attach" aria-label="Прикрепить файл">📎</button>
-        <input type="text" id="ai-model" class="input-plain" placeholder="Модель / ID" aria-label="Модель агента" autocomplete="off"><button type="button" class="btn" id="ai-model-open" aria-label="Выбрать модель" aria-expanded="false">▾</button>
+        <div class="ai-model-box">
+          <input type="text" id="ai-model" class="input-plain" placeholder="Модель / ID" aria-label="Модель агента" autocomplete="off">
+          <button type="button" class="ai-model-caret" id="ai-model-open" aria-label="Выбрать модель" aria-expanded="false">▾</button>
+        </div>
+        <div class="ai-reas-wrap">
+          <button type="button" class="btn" id="ai-reasoning-btn" aria-label="Сила размышлений" aria-expanded="false" title="Сила размышлений: Авто">🧠</button>
+          <div class="ai-reas-pop" id="ai-reasoning-pop" hidden>
+            <div class="muted" style="font-size:10.5px;margin-bottom:4px;padding:0 2px;">Сила размышлений</div>
+            <div class="ai2-seg" id="ai-reasoning-seg">
+              <button type="button" class="ai2-seg-btn active" data-ai2-reasoning="">Авто</button>
+              <button type="button" class="ai2-seg-btn" data-ai2-reasoning="low">Низкий</button>
+              <button type="button" class="ai2-seg-btn" data-ai2-reasoning="medium">Средний</button>
+              <button type="button" class="ai2-seg-btn" data-ai2-reasoning="high">Высокий</button>
+            </div>
+          </div>
+        </div>
         <button type="button" class="btn" id="ai-mic-btn" aria-label="Голосовой ввод"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button>
         <button type="button" class="btn btn-amber" id="ai-voice-stop" aria-label="Остановить и сохранить текст" hidden>■</button>
         <button type="button" class="btn btn-primary" id="ai-send-btn" aria-label="Отправить">↑</button>
@@ -9320,8 +9341,8 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
       short: 'ИИ 2.0',
       items: [
         { key: '⚡ Авто / 🛡 Подтв.', tags: 'ии режим авто подтверждение безопасно откат', desc: 'В режиме «⚡ Авто» ИИ сразу применяет команды в программе без лишних окон, а любое изменение можно вернуть кнопкой «↩ Откатить». В режиме «🛡 Подтв.» сначала показывает карточку предпросмотра и ждёт нажатия «Подтвердить и выполнить команды». Чертежи деталей гибки из фото всегда открываются сначала как предпросмотр с кнопкой «Применить деталь в проекте».' },
-        { key: 'Описание чертежа, правила цеха и 🎤 Диктовка', tags: 'описание чертежа правила цеха промпт диктовка микрофон голос', desc: 'В «⚙ Настройках ИИ» можно словами описать сложный чертёж (размеры, полки, отверстия) или задать правила цеха. Встроенная кнопка «🎤 Диктовка» пишет голос непрерывно через паузы до нажатия «■ Стоп» — как в описании чертежа, так и в чате.' },
-        { key: 'Сила размышлений (Reasoning) и Детализация фото', tags: 'reasoning размышления глубина анализа токены детализация фото кропы контраст', desc: 'Переключатель «Сила размышлений» (Авто / Низкий / Средний / Высокий) реально передаёт параметр reasoning_effort/thinkingBudget в модель и показывает число использованных токенов размышлений 🧠. «Детализация фото» (+ 4 контрастных кропа) помогает модели точнее читать мелкие размеры и отверстия.' },
+        { key: 'Описание чертежа, правила цеха и 🎤 Диктовка', tags: 'описание чертежа правила цеха промпт диктовка микрофон голос', desc: 'В «⚙ Настройках ИИ» можно словами описать сложный чертёж (размеры, полки, отверстия) или задать правила цеха. Кнопка «🎤» прямо внутри поля описания (и в чате) пишет голос непрерывно через паузы до нажатия «■».' },
+        { key: 'Сила размышлений (🧠) и Детализация фото', tags: 'reasoning размышления глубина анализа токены детализация фото кропы контраст', desc: 'Значок «🧠» в нижней строке чата открывает выбор силы размышлений (Авто / Низкий / Средний / Высокий) и показывает число использованных токенов размышлений. В «⚙» переключатель «Детализация фото» (+ 4 контрастных кропа) помогает модели точнее читать мелкие размеры и отверстия.' },
         { key: 'Сверка CAD, правка отверстий и короба/конусы', tags: 'сверка чертеж отверстия пазы правка короб цилиндр конус', desc: 'После построения черновика по фото доступна кнопка «🔍 Сверить с чертежом (ИИ)» для визуальной самопроверки. Чертежи коробов, цилиндров и конусов автоматически строятся в штатном конструкторе, а у импортированной детали можно редактировать отверстия/пазы вручную или через чат.' },
         { key: 'Управление 2D-гибкой и 3D-сборкой', tags: 'команды ии построить короб конус фланец сшить изменить удалить', desc: 'ИИ умеет строить и править листовые профили с вырезами в 2D/3D-гибке, собирать многодетальные 3D-сборки (конусы, трубы, фланцы, болты, короба), читать текущую 3D-сцену, изменять размеры/позиции деталей, сшивать в монолит и сохранять в Библиотеку 3D.' },
         { key: 'Расчёты, Справочник и DXF через ИИ', tags: 'вес раскрой ким dxf допуски метчики справочник перенос', desc: 'Попросите ИИ: «посчитай вес и раскрой на 10 шт.», «подбери сверло под М12», «посчитай посадку Ø40 H7/g6», «перенеси конус в гибку и скачай DXF» или «как работает кнопка Сшить» — ИИ берёт точные данные прямо из расчётных движков и этого Справочника.' },
@@ -9794,13 +9815,32 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
   }
   var REAS_KEY = 'tehnolog_ceh_ai_reasoning_v1';
   var reasBtns = document.querySelectorAll('[data-ai2-reasoning]');
+  var reasBtn = document.getElementById('ai-reasoning-btn');
+  var reasPop = document.getElementById('ai-reasoning-pop');
+  var reasNames = {'':'Авто', low:'Низкий', medium:'Средний', high:'Высокий'};
+  function closeReasPop(){
+    if(reasPop) reasPop.hidden = true;
+    if(reasBtn) reasBtn.setAttribute('aria-expanded', 'false');
+  }
   function syncReas(val){
     var v = ['low','medium','high'].includes(val) ? val : '';
     try{ if(v) localStorage.setItem(REAS_KEY, v); else localStorage.removeItem(REAS_KEY); }catch(_){}
     reasBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-ai2-reasoning') === v); });
+    if(reasBtn){
+      reasBtn.classList.toggle('has-level', Boolean(v));
+      reasBtn.title = 'Сила размышлений: ' + (reasNames[v] || 'Авто');
+    }
   }
   try{ syncReas(localStorage.getItem(REAS_KEY) || ''); }catch(_){}
-  reasBtns.forEach(function(b){ b.addEventListener('click', function(){ syncReas(b.getAttribute('data-ai2-reasoning')); }); });
+  reasBtns.forEach(function(b){ b.addEventListener('click', function(){ syncReas(b.getAttribute('data-ai2-reasoning')); closeReasPop(); }); });
+  if(reasBtn && reasPop){
+    reasBtn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var nextOpen = reasPop.hidden;
+      reasPop.hidden = !nextOpen;
+      reasBtn.setAttribute('aria-expanded', String(nextOpen));
+    });
+  }
 
   var PD_KEY = 'tehnolog_ceh_ai_photo_detail_v1';
   var pdBtns = document.querySelectorAll('[data-ai2-photodetail]');
@@ -9818,8 +9858,11 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
       if(undoBtn) undoBtn.click();
     }
   });
-  // Close «Формы ▾» and «Лист ▾» dropdowns on tap/click outside, mutual toggle, or Escape
+  // Close all dropdowns, menus, and popovers on tap/click outside or Escape
   var cfEl = document.getElementById('cad-forms'), csEl = document.getElementById('cad-sheet-pop');
+  var mmEl = document.getElementById('main-menu'), asfEl = document.getElementById('ai-shape-forms');
+  var ampEl = document.getElementById('ai-model-panel'), amoEl = document.getElementById('ai-model-open'), amiEl = document.getElementById('ai-model');
+  var aaoEl = document.getElementById('ai-attach-options'), apaEl = document.getElementById('ai-photo-attach');
   if(cfEl) cfEl.addEventListener('toggle', function(){ if(cfEl.open && csEl && csEl.open) csEl.open = false; });
   if(csEl) csEl.addEventListener('toggle', function(){ if(csEl.open && cfEl && cfEl.open) cfEl.open = false; });
   [
@@ -9838,16 +9881,25 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
     pEl.addEventListener('input', function(){ relay('input'); });
     pEl.addEventListener('change', function(){ relay('change'); });
   });
-  document.addEventListener('pointerdown', function(e){
-    if(cfEl && cfEl.open && (!e.target || !cfEl.contains(e.target))) cfEl.open = false;
-    if(csEl && csEl.open && (!e.target || !csEl.contains(e.target))) csEl.open = false;
-  });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape'){
-      if(cfEl && cfEl.open) cfEl.open = false;
-      if(csEl && csEl.open) csEl.open = false;
+  function closeAllPopovers(target){
+    var t = target || null;
+    if(cfEl && cfEl.open && (!t || !cfEl.contains(t))) cfEl.open = false;
+    if(csEl && csEl.open && (!t || !csEl.contains(t))) csEl.open = false;
+    if(mmEl && mmEl.open && (!t || !mmEl.contains(t))) mmEl.open = false;
+    if(asfEl && asfEl.open && (!t || !asfEl.contains(t))) asfEl.open = false;
+    if(ampEl && !ampEl.hidden && (!t || (!ampEl.contains(t) && (!amoEl || !amoEl.contains(t)) && (!amiEl || !amiEl.contains(t))))){
+      ampEl.hidden = true;
+      if(amoEl) amoEl.setAttribute('aria-expanded', 'false');
     }
-  });
+    if(aaoEl && !aaoEl.hidden && (!t || (!aaoEl.contains(t) && (!apaEl || !apaEl.contains(t))))){
+      aaoEl.hidden = true;
+    }
+    if(reasPop && !reasPop.hidden && (!t || (!reasPop.contains(t) && (!reasBtn || !reasBtn.contains(t))))){
+      closeReasPop();
+    }
+  }
+  document.addEventListener('pointerdown', function(e){ closeAllPopovers(e.target); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeAllPopovers(null); });
   // Keep #ai-drawing-status hidden unless a real drawing is attached
   var dsEl = document.getElementById('ai-drawing-status');
   if(dsEl){
