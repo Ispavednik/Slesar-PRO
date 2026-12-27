@@ -408,7 +408,7 @@ test('two-step text-to-CAD pipeline sends no image on step 2 and preserves step 
   const hash = await Bridge.hashOriginal(original);
   const reading = 'П-профиль, 2 гиба 90°, R1, t=1 мм, ширина 56 мм, полки 136/140 внутр./136.';
   const p = Bridge.makeTextToCadPrompt(hash, reading, null);
-  assert.match(p, /NO image attached/);
+  assert.match(p, /attached original drawing image/);
   assert.ok(p.includes(reading));
   assert.match(p, /□S/);
 

@@ -89,7 +89,7 @@ function makePrompt(photoSha256,evidence){
 function makeTextToCadPrompt(photoSha256,readingText,evidence){
   const e=evidenceSummary(evidence,photoSha256);
   const reading=typeof readingText==='string'?readingText.trim().slice(0,16000):'';
-  return 'Convert the engineering drawing text analysis below into ONE fenced ```json``` CAD object (NO image attached, NO long prose; optional short "analysis" string).\n'+
+  return 'Convert the engineering drawing analysis below (together with the attached original drawing image) into ONE fenced ```json``` CAD object (NO long prose; optional short "analysis" string).\n'+
     'RULES (VISUAL-FIRST DRAFT MODE):\n'+
     '- PRIMARY GOAL: Always build a visually similar 2D/3D draft on the FIRST try so the user can fine-tune exact dimensions in the editor.\n'+
     '- Use exact dimensions from the text analysis wherever given (mm, degrees, NO K-factor). If ANY dimension (thickness, radius, width, flange length, angle, hole diameter/position, or slot length/width/position) is missing, blurry, or marked approximate, PICK a sensible approximate number from the visual proportions (ensuring holes/slots stay inside their face) and briefly note what was estimated in `missing[]`. NEVER skip visible holes or slots just because coordinates are approximate!\n'+
@@ -356,19 +356,19 @@ function dedupeFlatHoles(rawHoles,length,width,missing){
   return accepted.slice(0,64);
 }
 function validateFlat(flat,hash){
-  if(!exactOpt(flat,['schema','photoSha256','material','thickness','length','width','bends','holes'],['bendLines','segmentChain','foldedSpans','missing','unsupported','analysis','materialGrade','coating','designation','partName','notes','title','description','comment'])||
+  if(!exactOpt(flat,['schema','photoSha256','material','thickness','length','width','bends','holes'],['bendLines','segmentChain','foldedSpans','missing','unsupported','analysis','materialGrade','coating','designation','partName','notes','title','description','comment','unit','units','summary','id','count','reasoning','assumptions','source','scale','materialSpec','roughness','tolerance'])||
      flat.schema!=='slesar.sheet-flat/1'||flat.photoSha256!==hash||!['steel','stainless','aluminum','unknown'].includes(flat.material))
     inputError('Некорректные параметры размерной развёртки.');
   const thickness=numeric(flat.thickness),length=numeric(flat.length),width=numeric(flat.width);
   if(![thickness,length,width].every(v=>finite(v)&&v>0))
     inputError('Некорректные параметры размерной развёртки.');
-  const missing=flat.missing===undefined?[]:flat.missing;
-  const unsupported=flat.unsupported===undefined?[]:flat.unsupported;
+  const missing=normalizeNotes(flat.missing===undefined?[]:flat.missing);
+  const unsupported=normalizeNotes(flat.unsupported===undefined?[]:flat.unsupported);
   if(!strings(missing)||!strings(unsupported))inputError('Некорректные параметры размерной развёртки.');
   if(!Array.isArray(flat.bends)||flat.bends.length>12)
     inputError('Число линий гиба на развёртке не совпадает с числом гибов в сечении.');
   const bends=flat.bends.map(b=>{
-    if(!obj(b)||!exactOpt(b,['radius','angle','dir'],['note','label']))inputError('Проверьте радиусы, углы и направления гибов по сечению.');
+    if(!obj(b)||!exactOpt(b,['radius','angle','dir'],['note','label','id','name','comment','desc','description','unit','source']))inputError('Проверьте радиусы, углы и направления гибов по сечению.');
     const radius=numeric(b.radius),angle=numeric(b.angle),dir=numeric(b.dir);
     if(!finite(radius)||radius<=0||!finite(angle)||angle<=0||angle>=180||![1,-1].includes(dir))
       inputError('Проверьте радиусы, углы и направления гибов по сечению.');
@@ -521,7 +521,7 @@ function buildDimensionedFlat(flat,context){
 // Convert nominal dimensions into tangent lengths locally, without an AI-computed K or flat path.
 function sectionCandidate(section,hash,defaults={}){
   const required=['schema','photoSha256','material','thickness','width','lengths','bends','holes'];
-  const optional=['missing','unsupported','foldedSpans','tabs','analysis','materialGrade','coating','designation','partName','notes','title','description','comment'];
+  const optional=['missing','unsupported','foldedSpans','tabs','analysis','materialGrade','coating','designation','partName','notes','title','description','comment','unit','units','summary','id','count','reasoning','assumptions','source','scale','materialSpec','roughness','tolerance'];
   if(!obj(section))inputError('section: ожидается JSON-объект.');
   const absent=required.filter(k=>!Object.hasOwn(section,k));
   const extra=Object.keys(section).filter(k=>!required.includes(k)&&!optional.includes(k));
@@ -551,9 +551,10 @@ function sectionCandidate(section,hash,defaults={}){
   }
   const t=section.thickness===null?defaults.thickness:numeric(section.thickness);
   if(!finite(t)||t<=0)inputError('thickness: уточните положительную толщину листа (мм).');
+  const itemMeta=['id','name','label','note','comment','desc','description','unit','units','count','source','face','group','type'];
   const bends=section.bends.map((rawB,i)=>{
     const prefix='bends['+i+']';
-    if(!obj(rawB)||!exactOpt(rawB,['radius','angle','dir'],['note','label']))inputError(prefix+': нужны radius, angle, dir без лишних ключей.');
+    if(!obj(rawB)||!exactOpt(rawB,['radius','angle','dir'],itemMeta))inputError(prefix+': нужны radius, angle, dir без лишних ключей.');
     const radius=numeric(rawB.radius),angle=numeric(rawB.angle),dir=numeric(rawB.dir);
     if(!finite(radius)||radius<=0)inputError(prefix+'.radius: нужен положительный радиус в мм.');
     if(!finite(angle)||angle<=0||angle>=180)inputError(prefix+'.angle: нужен угол от 0 до 180 градусов (не включая границы).');
@@ -564,7 +565,7 @@ function sectionCandidate(section,hash,defaults={}){
     (bends[i].radius+(basis==='outer'?t:0))*Math.tan(bends[i].angle*Math.PI/360);
   const bases=['outer','inner','tangent'];
   const normLengths=[];
-  const metaKeys=['label','name','note','source','comment','face'];
+  const metaKeys=itemMeta;
   const straights=section.lengths.map((l,i)=>{
     let val,startBasis,endBasis;
     if(obj(l)&&Object.keys(l).every(k=>['value','basis','startBasis','endBasis',...metaKeys].includes(k))){
@@ -573,7 +574,11 @@ function sectionCandidate(section,hash,defaults={}){
         startBasis=l.startBasis;endBasis=l.endBasis;
       }else if(bases.includes(l.basis)){
         startBasis=l.basis;endBasis=l.basis;
+      }else if(l.basis===undefined&&l.startBasis===undefined&&l.endBasis===undefined){
+        startBasis='outer';endBasis='outer';
       }
+    }else if(finite(numeric(l))&&numeric(l)>0){
+      val=numeric(l);startBasis='outer';endBasis='outer';
     }
     if(!finite(val)||val<=0||!startBasis||!endBasis){
       inputError('Уточните номинальный размер полки '+(i+1)+' (получено: '+JSON.stringify(l).slice(0,120)+').');
@@ -597,18 +602,20 @@ function sectionCandidate(section,hash,defaults={}){
     expandedSectionHoles.push(h);
     if(obj(h)&&h.mountSquare)expandedSectionHoles.push(...expandMountSquare(h,false));
   });
+  const rawHoleTotal=Math.min(64,expandedSectionHoles.length);
   expandedSectionHoles.slice(0,64).forEach((h,i)=>{
     const isSlot=obj(h)&&h.kind==='slot',isRect=obj(h)&&h.kind==='rect';
+    const hLeg=numeric(h?.leg),hBasis=h?.basis===undefined?'outer':h.basis;
     const hx=numeric(h?.x),hy=numeric(h?.y),rw=isRect?numeric(h?.width??h?.w):NaN,rh=isRect?numeric(h?.height??h?.h):NaN;
     const hd=isRect?Math.min(rw,rh):numeric(h?.diameter),hl=isSlot?numeric(h?.length):NaN;
     const hAxis=isSlot?(h.axis==='x'?'v':h.axis==='y'?'u':h.axis):null;
-    const validBase=obj(h)&&Number.isInteger(h.leg)&&h.leg>=0&&h.leg<straights.length&&[hx,hy,hd].every(finite)&&hd>0&&bases.includes(h.basis)&&(h.from===undefined||h.from==='start'||h.from==='end');
+    const validBase=obj(h)&&Number.isInteger(hLeg)&&hLeg>=0&&hLeg<straights.length&&[hx,hy,hd].every(finite)&&hd>0&&bases.includes(hBasis)&&(h.from===undefined||h.from==='start'||h.from==='end');
     const validShape=isRect
-      ?exactOpt(h,['kind','leg','x','y','basis'],['width','height','w','h','from','note','label'])&&finite(rw)&&finite(rh)&&rw>0&&rh>0
+      ?exactOpt(h,['kind','leg','x','y'],['basis','width','height','w','h','from',...itemMeta])&&finite(rw)&&finite(rh)&&rw>0&&rh>0
       :isSlot
-        ?exactOpt(h,['kind','leg','x','y','basis','diameter','length','axis'],['from','note','label'])&&finite(hl)&&hl>=hd&&['u','v'].includes(hAxis)
-        :exactOpt(h,['leg','x','y','basis','diameter'],['from','kind','mountSquare','note','label'])&&(h.kind===undefined||h.kind==='circle');
-    if(validBase){h={...h,x:hx,y:hy,diameter:hd,...(isSlot?{length:hl,axis:hAxis}:isRect?{width:rw,height:rh}:{})};}
+        ?exactOpt(h,['kind','leg','x','y','diameter','length','axis'],['basis','from',...itemMeta])&&finite(hl)&&hl>=hd&&['u','v'].includes(hAxis)
+        :exactOpt(h,['leg','x','y','diameter'],['basis','from','kind','mountSquare',...itemMeta])&&(h.kind===undefined||h.kind==='circle');
+    if(validBase){h={...h,leg:hLeg,basis:hBasis,x:hx,y:hy,diameter:hd,...(isSlot?{length:hl,axis:hAxis}:isRect?{width:rw,height:rh}:{})};}
     const valid=validBase&&validShape;
     const from=h?.from==='end'?'end':'start';
     const y=valid?(from==='end'?straights[h.leg]-(h.y-setback(h.leg,h.basis)):h.y-setback(h.leg-1,h.basis)):NaN;
@@ -681,7 +688,7 @@ function sectionCandidate(section,hash,defaults={}){
   return {schema:'slesar.sheet-candidate/1',photoSha256:hash,sectionId:null,material,thickness:t,straights,bends,
     blank:{outer,holes},
     provenance,missing:missing.slice(0,40),unsupported:section.unsupported,
-    _sectionMeta:{width:sectionWidth,lengths:normLengths,holes:holeSpecs,foldedSpans,tightMargins,analysis:typeof section.analysis==='string'?section.analysis.slice(0,4000):null}};
+    _sectionMeta:{width:sectionWidth,lengths:normLengths,holes:holeSpecs,rawHoleCount:rawHoleTotal,placedHoleCount:holes.length,foldedSpans,tightMargins,analysis:typeof section.analysis==='string'?section.analysis.slice(0,4000):null}};
 }
 async function requestCandidate({photoDataUrl,evidence,complete,resolveK,signal,userText,projectDefaults,verificationText,readingText}){
   // The existing provider remains responsible for its URL, credentials and error

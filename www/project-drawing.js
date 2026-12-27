@@ -102,6 +102,36 @@
      C.check(result);return result;
    }catch(_){return [];}
  }
+ async function enhancedDetailCrops(photo,C){
+   if(typeof Image!=='function'||typeof document==='undefined'||!photo?.dataUrl||!C)return [];
+   try{
+     const im=await new Promise(resolve=>{const image=new Image(),timer=setTimeout(()=>resolve(null),5000);image.onload=()=>{clearTimeout(timer);resolve(image);};image.onerror=()=>{clearTimeout(timer);resolve(null);};image.src=photo.dataUrl;});
+     if(!im)return [];
+     const w=im.naturalWidth,h=im.naturalHeight;
+     if(w<900||h<650||w*h>36_000_000)return [];
+     const regions=detailRegions(w,h),maxDim=1280;
+     const result=[];let total=photo.dataUrl.length;
+     const budget=Math.min(C.MAX_TOTAL||48*1024*1024,photo.dataUrl.length+4*1024*1024);
+     for(let i=0;i<regions.length;i++){
+       const {x,y,w:cw,h:ch,label}=regions[i];
+       const sc=Math.min(1,maxDim/Math.max(cw,ch));
+       const ow=Math.max(1,Math.round(cw*sc)),oh=Math.max(1,Math.round(ch*sc));
+       const canvas=document.createElement('canvas');canvas.width=ow;canvas.height=oh;
+       const context=canvas.getContext('2d');if(!context)return [];
+       context.fillStyle='#fff';context.fillRect(0,0,ow,oh);
+       try{if('filter' in context)context.filter='contrast(1.22) brightness(1.04)';}catch(_){}
+       context.drawImage(im,x,y,cw,ch,0,0,ow,oh);
+       try{if('filter' in context)context.filter='none';}catch(_){}
+       let dataUrl=canvas.toDataURL('image/jpeg',.84);
+       if(total+dataUrl.length>budget)dataUrl=canvas.toDataURL('image/jpeg',.72);
+       canvas.width=canvas.height=0;
+       if(total+dataUrl.length>budget)break;
+       total+=dataUrl.length;
+       result.push({kind:'image',name:'Кроп '+label+'.jpg',dataUrl,width:ow,height:oh});
+     }
+     C.check(result);return result;
+   }catch(_){return [];}
+ }
  function displayMemory(memory){
    const review=reviewFor(memory);
    if(!review)return memory?.text||'';
@@ -174,5 +204,5 @@
    return ['Геометрия предварительная. Уточнить: ',...u.estimates.map(x=>'• Предварительно: '+x),...u.missing.map(x=>'• Не прочитано: '+x),...u.unsupported.map(x=>'• Не построено: '+x)].join('\n');
  }
  function clearChat(state){state.aiMessages=[];}
- return {MAX_MEMORY,MAX_PHOTO_LENGTH,key,photoKey,validRef,storeOriginal,hydratePhoto,snapshotPhoto,memoryFor,reviewFor,linearTraceFor,detailRegions,detailImages,normalizeUncertainty,uncertaintyText,displayMemory,isBuildRequest,continuationFor,retryTask,retryBuildPrompt,requestContext,plan,instructions,parseResponse,replacePhoto,clearChat};
+ return {MAX_MEMORY,MAX_PHOTO_LENGTH,key,photoKey,validRef,storeOriginal,hydratePhoto,snapshotPhoto,memoryFor,reviewFor,linearTraceFor,detailRegions,detailImages,enhancedDetailCrops,normalizeUncertainty,uncertaintyText,displayMemory,isBuildRequest,continuationFor,retryTask,retryBuildPrompt,requestContext,plan,instructions,parseResponse,replacePhoto,clearChat};
 });

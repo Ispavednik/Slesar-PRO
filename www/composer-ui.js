@@ -103,6 +103,7 @@
   }
   async function startVoice(){
     if(voice||busy||reading||!plugin)return;
+    if(typeof root.__stopRulesDictation==='function')root.__stopRulesDictation();
     const id=Date.now().toString(36)+'-'+(++seq);
     dispatch({type:'start',id,base:input.value});status('Запуск микрофона…');
     try{
@@ -110,14 +111,14 @@
         if(!voice||voice.id!==e.sessionId)return;
         dispatch({id:e.sessionId,type:e.type,text:e.text,error:e.error});
       });
-      await plugin.start({sessionId:id});
-      if(voice&&voice.id===id){dispatch({type:'ready',id});status('Запись…');}else await plugin.cancel({sessionId:id});
+      await plugin.start({sessionId:id,continuous:true});
+      if(voice&&voice.id===id){dispatch({type:'ready',id});status('Запись (непрерывно — нажмите ■ для остановки)…');}else await plugin.cancel({sessionId:id});
     }catch(e){if(voice&&voice.id===id)dispatch({type:'error',id,error:e.message||'Микрофон недоступен'});}
   }
   async function stopVoice(mode){
     if(!voice)return;
     const id=voice.id,r=dispatch({type:'stop',id,mode});if(!r.stop)return;
-    status('Распознавание…');
+    status('Завершаю запись…');
     try{await plugin.stop({sessionId:id});}catch(e){if(voice&&voice.id===id)dispatch({type:'error',id,error:e.message||'Запись прервана'});}
   }
   el('ai-mic-btn').addEventListener('click',startVoice);
@@ -135,6 +136,8 @@
   if(!plugin)el('ai-mic-btn').title='Голосовой ввод доступен в Android-сборке';
   refresh();
   const api={async runPrompt(text){if(voice||busy||reading)return false;busy=true;status('');refresh();try{return await options.send(text,[]);}catch(e){status('Не удалось отправить: '+(e.message||'ошибка'));return false;}finally{busy=false;refresh();}},stagePrompt(text){if(!voice&&!busy){changeDraft(text);input.focus();}},cancelVoice(){if(voice){const id=voice.id;dispatch({type:'error',id,error:'Запись остановлена'});if(plugin)void plugin.cancel({sessionId:id}).catch(()=>{});}},resetProject(draft){api.cancelVoice();closePreview();generation++;files=[];changeDraft(typeof draft==='string'?draft:'');el('ai-vision-confirm').checked=false;el('ai-attach-options').hidden=true;status('');refresh();}};
+  root.__technoSpeechPlugin=plugin;
+  root.__cancelChatVoice=()=>api.cancelVoice();
   return api;
  };
 })(window);
