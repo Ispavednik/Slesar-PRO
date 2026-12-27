@@ -5808,7 +5808,11 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
               return raw.trim();
             };
             const callCadModel=async({system,user,originalImage,textOnly},verificationImage=null)=>{
-              if(textOnly)return callCadTextOnly({system,user});
+              const candImg=typeof originalImage==='string'?originalImage:(textOnly?(typeof drawing?.photo?.dataUrl==='string'?drawing.photo.dataUrl:(typeof drawing?.photo==='string'?drawing.photo:(typeof requestState?.photoDataUrl==='string'?requestState.photoDataUrl:null))):null);
+              const effectiveImage=candImg&&candImg.startsWith('data:image/')?candImg:null;
+              if(textOnly&&!effectiveImage)return callCadTextOnly({system,user});
+              const isStep2WithPhoto=Boolean(textOnly&&effectiveImage);
+              originalImage=effectiveImage;
               if(run.ctrl.signal.aborted)throw Error('Запрос остановлен');
               const originalAttachment=C.originalImageAttachment(originalImage);
               const isVerification=verificationImage!==null;
@@ -5825,7 +5829,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
               const makeUserText=atts=>user+(atts.some(a=>a===verificationAttachment)?'\nThe first additional image after the original is the generated CAD verification sheet, NOT source drawing evidence. Compare it visually against the original.':'')+(atts.some(a=>details.includes(a))?'\nAdditional crops are magnified regions of the same original sheet. Match them to their positions in the original.':'')+(atts.some(a=>a!==verificationAttachment&&!details.includes(a))?'\nAfter the original, additional images or text are user-supplied detail references. Only use references that match the original part; do not combine unrelated drawings.':'');
               const recentHistory=continuation||q.includes('Исходная задача:')?history.slice(-4):[];
               const origKb=Math.round(originalImage.length/4*3/1024);run.stage='Читаю чертёж ('+cfg.model+' · '+(origKb>=1024?(origKb/1024).toFixed(1)+' МБ':origKb+' КБ')+')';
-              if(state===requestState)journalAgent('CAD: '+cfg.model+' · оригинал '+origKb+' КБ · вложений '+visionAttachments.filter(a=>a.kind==='image').length+' · история '+recentHistory.length+' · '+(cfg.provider==='gemini'?'Gemini':'detail=high'));
+              if(state===requestState)journalAgent((isStep2WithPhoto?'CAD шаг 2/2 (текст+фото→JSON): ':'CAD: ')+cfg.model+' · оригинал '+origKb+' КБ · вложений '+visionAttachments.filter(a=>a.kind==='image').length+' · история '+recentHistory.length+' · '+(cfg.provider==='gemini'?'Gemini':'detail=high'));
               const sendOnce=async atts=>{
                 if(ctrl.signal.aborted)throw Error('Запрос остановлен');
                 const visionUser=makeUserText(atts);
@@ -8757,14 +8761,10 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
               const sheetUrl=renderCadVerificationSheet(m.cadDraft);
               const cfg={...aiConfig},C=window.TechnoComposer,tOpt=aiTempOpt(cfg.model,0.1);
               verifyCad.disabled=true;verifyCad.textContent='Сверяю…';
-              const curP=m.cadDraft.prepared?.plan,curB=m.cadDraft.prepared?.blank;
-              const curBends=(curP?.zones||[]).filter(z=>z.kind==='bend').map(z=>({r:Number(z.r.toFixed(2)),angle:Number((z.alpha*180/Math.PI).toFixed(1)),dir:z.dir}));
-              const curStraights=(curP?.zones||[]).filter(z=>z.kind==='straight').map(z=>Number((z.end-z.start).toFixed(2)));
-              const curInfo=JSON.stringify({thickness:curP?.t,width:curB?.width?Number(curB.width.toFixed(2)):null,straights:curStraights,bends:curBends,holes:(curB?.holes||[]).length});
               const nextDraft=await window.SlesarDrawingCadRuntime.createDraft({
                 state,evidence:null,
                 userText:'Проверь построенный CAD-черновик по оригиналу чертежа.',
-                verificationText:'АВТОПРОВЕРКА CAD: Первое фото — оригинал чертежа. Второе изображение — текущий CAD-черновик (2D-сечение, 2D-развёртка и 3D-вид). ТЕКУЩИЕ ПАРАМЕТРЫ ЧЕРНОВИКА: '+curInfo+'\nЧЕК-ЛИСТ СВЕРКИ (проверь визуально по двум картинкам):\n1) Форма профиля: П/U-профиль (dir одинаковые: [1,1] или [-1,-1]) vs Z-профиль (dir разные: [1,-1])?\n2) Ширина полосы W (вдоль линий гиба) НЕ перепутана с длиной полки или габаритом профиля?\n3) Все ли группы отверстий (включая □S = mountSquare) находятся на правильных полках и в правильных пропорциях?\nЕсли есть ЛЮБАЯ ошибка — верни исправленный JSON (slesar.sheet-section/1). Если всё верно — верни корректный JSON.',
+                verificationText:'АВТОПРОВЕРКА CAD: Первое фото — оригинал чертежа. Второе изображение — текущий CAD-черновик (2D-сечение, 2D-развёртка и 3D-вид). НЕ ориентируйся на старые числа — сверь геометрию ЗАНОВО по оригинальному чертежу!\nЧЕК-ЛИСТ СВЕРКИ (проверь визуально по двум картинкам):\n1) Форма профиля: П/U-профиль (dir одинаковые: [1,1] или [-1,-1]) vs Z-профиль (dir разные: [1,-1])?\n2) Порядок полок (Полка 0 → Перемычка 1 → Полка 2) и на какой именно полке находится каждая группа отверстий?\n3) Ширина полосы W (общая сторона ортогональных проекций) НЕ перепутана с длиной полки, габаритом профиля или координатой отверстий?\n4) Все ли группы отверстий (включая □S = mountSquare) присутствуют?\nВерни исправленный JSON (slesar.sheet-section/1).',
                 resolveK:async({material,thickness,radii,angles})=>{
                   const em=material==='unknown'?state.material:material;
                   const k=radii.map(r=>suggestedK(em,thickness,r).k);

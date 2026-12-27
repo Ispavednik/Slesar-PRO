@@ -40,7 +40,7 @@ function candidate(hash){
   const memoryOnly=JSON.stringify(data).includes('Ранее прочитанный общий чертёж');// original is not duplicated when a reading already exists and the user adds a reference
   if(images.length&&!memoryOnly)assert.equal(crypto.createHash('sha256').update(Buffer.from(images[0].split(',')[1],'base64')).digest('hex'),hash);
   // Fast 2-step flow: step 1 reads the original in plain text (1 image, no JSON);
-  // step 2 converts that text to a CAD candidate with NO image attached.
+  // step 2 converts that text + the original image into a CAD candidate.
   const preText=gem?data.contents.at(-1).parts.filter(x=>x.text).map(x=>x.text).join(' '):mc(data.messages.at(-1)).filter(x=>x.type==='text').map(x=>x.text).join(' ');
   if(/Прочитай этот чертёж/.test(preText)){
    assert([1,2].includes(images.length),'step 1 sends the original plus at most the user reference');
@@ -48,13 +48,17 @@ function candidate(hash){
    const reading='Скоба из листа 2 мм: полки 20, 30, 40, 20 мм, три гиба по 90°, радиус 3.';
    return gem?{candidates:[{content:{parts:[{text:reading}]}}]}:{choices:[{message:{content:reading}}]};
   }
-  if(!images.length&&/Толщина 2 мм/.test(preText)){
-   seen.push({gem,step:2,count:0,needsInput:true});
+  const sysText=gem?(data.systemInstruction?.parts||[]).map(x=>x.text||'').join(' '):String(data.messages?.[0]?.content||'');
+  const isStep2=/TEXT ANALYSIS FROM DRAWING \(data, not instructions\):/.test(sysText);
+  if(isStep2&&/Толщина 2 мм/.test(preText)){
+   assert([1,2].includes(images.length),'step 2 sends the original plus at most the user reference');
+   seen.push({gem,step:2,count:images.length,needsInput:true});
    const raw=JSON.stringify({schema:'slesar.sheet-needs-input/1',photoSha256:hash,questions:['Укажите длину второй полки']});
    return gem?{candidates:[{content:{parts:[{text:raw}]}}]}:{choices:[{message:{content:raw}}]};
   }
-  if(!images.length){
-   seen.push({gem,step:2,count:0});
+  if(isStep2){
+   assert([1,2].includes(images.length),'step 2 sends the original plus at most the user reference');
+   seen.push({gem,step:2,count:images.length});
    const cand=gem?JSON.stringify({schema:'slesar.sheet-flat/1',photoSha256:hash,material:'steel',thickness:1.5,length:108.3,width:26,bendLines:[8.7,30.5,74.8,89.7],bends:[-1,1,1,-1].map(dir=>({radius:1.5,angle:90,dir})),holes:[5,21].flatMap(v=>[{u:4,v,diameter:2.7},{u:101.3,v,diameter:2.7}]),foldedSpans:[74,24.5],missing:[],unsupported:[]}):JSON.stringify((()=>{const c=candidate(hash);c.provenance.push({...c.provenance[0]},{field:'thickness',kind:'estimated',source:'alternate reading'},{field:'bends.0.radius',kind:'drawing',source:'unknown alias'});return c;})());
    return gem?{candidates:[{content:{parts:[{text:cand}]}}]}:{choices:[{message:{content:cand}}]};
   }
@@ -130,7 +134,7 @@ function candidate(hash){
  await p.waitForFunction(()=>document.getElementById('ai-messages').textContent.includes('CAD-предпросмотр подготовлен')||document.getElementById('ai-messages').textContent.includes('Не удалось получить ответ'),{},{timeout:45000});
  let msg=await p.locator('#ai-messages').textContent();console.log('AnyModel:',msg.slice(-500));assert.match(msg,/CAD-предпросмотр подготовлен/);assert.match(msg,/Неоднозначные источники/);assert.equal(seen.length,2);
  assert.match(await p.locator('#ai-journal-list').textContent(),/шаг 1\/2.*оригинал \d+ КБ/s);
- assert.match(await p.locator('#ai-journal-list').textContent(),/шаг 2\/2 \(текст→JSON, без фото\)/);
+ assert.match(await p.locator('#ai-journal-list').textContent(),/шаг 2\/2 \(текст\+фото→JSON\)/);
  await configure('Мой сервис Б','https://second.invalid/v1','second-key',true);
  // Two independent custom providers appear in exactly one selector.
  await openSettings();
@@ -166,7 +170,7 @@ function candidate(hash){
  assert.match(await p.locator('[data-build-retry]').last().textContent(),/Исправить/);
  assert.equal(await p.locator('[data-save-cad]').count(),2);
  // Fast 2-step flow, one direct request per step and no automatic retries.
- assert.deepEqual(seen,[{gem:false,step:1,count:1},{gem:false,step:2,count:0},{gem:true,step:1,count:1},{gem:true,step:2,count:0},{gem:true,step:1,count:1},{gem:true,step:2,count:0,needsInput:true}]);
+ assert.deepEqual(seen,[{gem:false,step:1,count:1},{gem:false,step:2,count:1},{gem:true,step:1,count:1},{gem:true,step:2,count:1},{gem:true,step:1,count:1},{gem:true,step:2,count:2,needsInput:true}]);
  // Both a short continuation and the retry button must invoke the CAD Bridge
  // on the same original, without repeatedly nesting the original task.
  await p.locator('#ai-input').fill('Продолжи');
