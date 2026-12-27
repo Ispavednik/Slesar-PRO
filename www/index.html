@@ -6775,6 +6775,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
                 '<div class="tool-call-badge">Проверка производства: не выполнена. Автоматическое применение отключено.</div>'+
                 (conflict?'<button type="button" class="btn" data-save-cad-conflict="'+idx+'" style="min-height:32px;margin-top:6px">Открыть как черновик и поправить вручную</button>':'<button type="button" class="btn btn-primary" data-save-cad="'+idx+'" style="min-height:32px">Применить деталь в проекте</button>')+
                 (state.photoDataUrl&&!m.cadApplied?'<button type="button" class="btn" data-verify-cad="'+idx+'" style="min-height:30px;margin-top:6px;margin-left:6px">🔍 Сверить с чертежом (ИИ)</button>':'')+
+                (m.prevCadDraft&&!m.cadApplied?'<button type="button" class="btn" data-revert-cad="'+idx+'" style="min-height:30px;margin-top:6px;margin-left:6px">↩ Прошлый вариант</button>':'')+
                 (m.cadApplied?'<div class="tool-call-badge">CAD-модель сохранена в проекте</div>':'')+'</div></div>';
             }
             if (m.actions && m.actions.length) {
@@ -6794,10 +6795,9 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             const execution=m.executionStatus?'<div class="ai2-exec-card"><span class="ai2-exec-txt">✓ '+escapeHtml(m.executionStatus)+'</span>'+(state.undoSnapshot?'<button type="button" class="btn" data-undo-ai-inline="1" style="min-height:26px;padding:0 8px;font-size:11.5px;flex:none">↩ Откатить</button>':'')+'</div>':'';
             const diagnostic=Array.isArray(m.cadDiagnostics)&&m.cadDiagnostics.length?'<details><summary>Проверки и уточнения</summary><div class="tool-call-badge">'+m.cadDiagnostics.map(escapeHtml).join('<br>')+'</div></details>':'';
             const savedOpen=m.cadApplied&&state.sheetCadDocument?'<button type="button" class="btn btn-primary" data-open-saved-cad>Открыть деталь в конструкторе</button>':'';
-            const retryBuild=m.retryPrompt?'<button type="button" class="btn" data-build-retry="'+idx+'">'+(m.retryError?'Исправить (новый запрос ИИ)':'Повторить построение')+'</button>':'';
             const copyBtn=m.role!=='user'&&!m.pending&&m.text?'<div style="display:flex;justify-content:flex-end;margin-top:4px;"><button type="button" class="btn" data-copy-msg="'+idx+'" title="Копировать ответ" aria-label="Копировать ответ" style="min-height:24px;padding:0 7px;font-size:12px;">📋</button></div>':'';
             const bodyHtml=m.role==='user'?escapeHtml(m.text):(m.pending?'<span id="ai-pending-text">'+escapeHtml(m.text)+'</span>':(m.text?renderAgentText(m.text):''));
-            return '<div class="msg ' + (m.role === 'user' ? 'msg-user' : 'msg-ai') + '">' + execution + bodyHtml + agentResultHtml(m.results) + toolsHtml + diagnostic + savedOpen + retryBuild + copyBtn + '</div>';
+            return '<div class="msg ' + (m.role === 'user' ? 'msg-user' : 'msg-ai') + '">' + execution + bodyHtml + agentResultHtml(m.results) + toolsHtml + diagnostic + savedOpen + copyBtn + '</div>';
           }).join('');
         }
         state.aiMessages.forEach((m,idx)=>{
@@ -7768,11 +7768,12 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             if (!geom || !geom.straightPaths?.length) { showToast('Не удалось построить полки для 3D'); return; }
             let minZ = Infinity;
             const plates = geom.straightPaths.map((s, i) => {
-              const mx = (s.x1 + s.x2) / 2, mz = -(s.y1 + s.y2) / 2;
-              if (mz < minZ) minZ = mz;
-              return { name: 'Полка ' + (i + 1), l: Math.max(1, s.length), x: Number(mx.toFixed(2)), z: mz, ry: Number((s.dirRad * 180 / Math.PI).toFixed(2)) };
+              const my = (s.x1 + s.x2) / 2, mz = (s.y1 + s.y2) / 2;
+              const loZ = Math.min(s.y1, s.y2);
+              if (loZ < minZ) minZ = loZ;
+              return { name: 'Полка ' + (i + 1), l: Math.max(1, s.length), y: Number(my.toFixed(2)), z: mz, rx: Number((s.dirRad * 180 / Math.PI).toFixed(2)) };
             });
-            plates.forEach(p => cmds.push({ type: 'ai_3d_cmd', cmd: 'add_shape', args: { kind: 'plate', name: p.name, w: W, l: p.l, h: t, x: p.x, y: 0, z: Number((p.z - minZ).toFixed(2)), rx: 0, ry: p.ry, rz: 0 } }));
+            plates.forEach(p => cmds.push({ type: 'ai_3d_cmd', cmd: 'add_shape', args: { kind: 'plate', name: p.name, w: W, l: p.l, h: t, x: 0, y: p.y, z: Number((p.z - minZ).toFixed(2)), rx: p.rx, ry: 0, rz: 0 } }));
           } else if (fp.kind === 'plate') {
             cmds.push({ type: 'ai_3d_cmd', cmd: 'add_shape', args: { kind: 'plate', name: 'Пластина', w: W, l: Math.max(5, Number(fp.flatLength) || 80), h: t, x: 0, y: 0, z: 0 } });
           } else {
@@ -7826,8 +7827,9 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           c3dPointers.set(e.pointerId, next);
           if (c3dPointers.size === 1) {
             const dx = next.x - prev.x, dy = next.y - prev.y;
-            cam3d.yaw += dx * 0.01;
-            cam3d.pitch = Math.max(-1.48, Math.min(1.48, cam3d.pitch + dy * 0.01));
+            const yawDir = Math.cos(cam3d.pitch) < 0 ? -1 : 1;
+            cam3d.yaw += dx * 0.01 * yawDir;
+            cam3d.pitch = ((cam3d.pitch + dy * 0.01 + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
             schedule3DRender();
           } else if (c3dPointers.size >= 2) {
             const [a, b] = Array.from(c3dPointers.values());
@@ -7932,8 +7934,9 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             pts.set(e.pointerId, cur);
             if (pts.size === 1) {
               const dx = cur.x - prev.x, dy = cur.y - prev.y;
-              pressCam3d.yaw += dx * 0.011;
-              pressCam3d.pitch = Math.max(-1.45, Math.min(1.45, pressCam3d.pitch + dy * 0.01));
+              const yawDir = Math.cos(pressCam3d.pitch) < 0 ? -1 : 1;
+              pressCam3d.yaw += dx * 0.011 * yawDir;
+              pressCam3d.pitch = ((pressCam3d.pitch + dy * 0.01 + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
               const fp = computeCurrentProject(), ids = machineCapable(fp) ? bendOrderFor(fp) : [];
               if (ids.length) renderMachineFrameFast(fp, ids);
             } else if (pts.size === 2) {
@@ -8784,10 +8787,14 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
                   return cfg.provider==='gemini'?geminiReplyText(data):data.choices?.[0]?.message?.content;
                 }
               });
+              const prevHoles=(m.cadDraft.prepared?.blank?.holes||[]).length;
+              const nextHoles=(nextDraft.prepared?.blank?.holes||[]).length;
               if(preferCadRepair(m.cadDraft,nextDraft,true)){
+                m.prevCadDraft=m.cadDraft;
                 m.cadDraft=nextDraft;
-                m.text='Сверка с оригиналом: черновик уточнён и обновлён. Проверьте геометрию перед применением.';
-                showToast('CAD-черновик уточнён по оригиналу');
+                const holeWarn=prevHoles>=4&&nextHoles<Math.floor(prevHoles*0.8)?(' Внимание: число отверстий уменьшилось ('+prevHoles+' → '+nextHoles+'). При необходимости нажмите «↩ Прошлый вариант».') :'';
+                m.text='Сверка с оригиналом: черновик уточнён и обновлён.'+holeWarn+' Проверьте геометрию перед применением.';
+                showToast(holeWarn?'Черновик обновлён, но отверстий стало меньше ('+prevHoles+' → '+nextHoles+')':'CAD-черновик уточнён по оригиналу');
               }else{
                 showToast('Сверка завершена: исходный черновик точнее (меньше конфликтов)');
               }
@@ -8795,8 +8802,17 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             }catch(err){showToast(err.message||'Не удалось сверить чертёж');renderAiMessages();}
             return;
           }
+          const revertCad=e.target.closest('[data-revert-cad]');
+          if(revertCad){
+            const index=Number(revertCad.dataset.revertCad),m=state.aiMessages[index];
+            if(m?.prevCadDraft&&!m.cadApplied){
+              const cur=m.cadDraft;m.cadDraft=m.prevCadDraft;m.prevCadDraft=cur;
+              m.text='Возвращён предыдущий вариант CAD-черновика. Проверьте геометрию перед применением.';
+              renderAiMessages();showToast('Возвращён прошлый вариант черновика');
+            }
+            return;
+          }
           const copyMsg=e.target.closest('[data-copy-msg]');if(copyMsg){const m=state.aiMessages[Number(copyMsg.dataset.copyMsg)];if(m?.text)copyTextToClipboard(m.text,'Ответ ИИ скопирован');return;}
-          const buildRetry=e.target.closest('[data-build-retry]');if(buildRetry){const m=state.aiMessages[Number(buildRetry.dataset.buildRetry)];if(m?.retryPrompt){if(m.retryPhotoKey&&window.TechnoDrawing.key(state.photoDataUrl)!==m.retryPhotoKey){showToast('Исходный чертёж изменился. Постройте новый проект.');return;}void composer.runPrompt(window.TechnoDrawing.retryBuildPrompt(m));}return;}
           const retry=e.target.closest('[data-retry-msg]');
           if(retry){const m=state.aiMessages[Number(retry.dataset.retryMsg)];if(m?.actions)void composer.runPrompt('Исправь предыдущий пакет, учитывая актуальный проект. Ошибка: '+agentPreview(m).error+'; прежние команды: '+JSON.stringify(m.actions).slice(0,6000)+'. Верни корректные действия, не отключай проверку размеров.');return;}
           const btn = e.target.closest('[data-apply-msg]');
@@ -9514,6 +9530,17 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
     if(u){
       var undoBtn = document.getElementById('ai-undo-btn');
       if(undoBtn) undoBtn.click();
+    }
+  });
+  // Close «Формы ▾» dropdown on tap/click outside or Escape
+  document.addEventListener('pointerdown', function(e){
+    var cf = document.getElementById('cad-forms');
+    if(cf && cf.open && (!e.target || !cf.contains(e.target))) cf.open = false;
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      var cf = document.getElementById('cad-forms');
+      if(cf && cf.open) cf.open = false;
     }
   });
   // Keep #ai-drawing-status hidden unless a real drawing is attached

@@ -4595,7 +4595,7 @@ function pickAssyHandle(cx, cy){
   var part = state.shapes.find(function(s){ return s.id === best.id; });
   return part ? { handle: best, part: part } : null;
 }
-function clampPitch(p){ return Math.max(-1.48, Math.min(1.48, p)); }
+function clampPitch(p){ return ((p + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; }
 function start3DDrag(cx, cy){
   var hHit = pickAssyHandle(cx, cy);
   if(hHit){
@@ -4746,7 +4746,8 @@ function move3DDrag(cx, cy){
     syncSnappedChildren();
     renderAssyInspector(true);
   } else {
-    state.cam3d.yaw += dx * 0.009;
+    var yawDir = Math.cos(state.cam3d.pitch) < 0 ? -1 : 1;
+    state.cam3d.yaw += dx * 0.009 * yawDir;
     state.cam3d.pitch = clampPitch(state.cam3d.pitch + dy * 0.009);
   }
   drag3d.x = cx; drag3d.y = cy;

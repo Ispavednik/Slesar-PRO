@@ -325,7 +325,7 @@ test('short CAD continuation is tied to latest failed drawing and retry prefixes
   const html=fs.readFileSync(path.join(__dirname,'../www/index.html'),'utf8');
   assert.match(html,/D\.continuationFor\(state,entered\)/);
   assert.match(html,/retryPrompt:D\.retryTask\(q\)/);
-  assert.match(html,/composer\.runPrompt\(window\.TechnoDrawing\.retryBuildPrompt\(m\)\)/);
+  assert.doesNotMatch(html,/data-build-retry/);
   assert.match(html,/Исходная задача:/);
 });
 

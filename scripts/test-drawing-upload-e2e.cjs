@@ -167,19 +167,15 @@ function candidate(hash){
  await p.locator('#ai-send-btn').click();
  await p.waitForFunction(()=>document.getElementById('ai-messages').textContent.includes('Ответ получен, но чертёж требует уточнения'),{},{timeout:45000});
  assert.match(await p.locator('#ai-messages').textContent(),/Укажите длину второй полки/);
- assert.match(await p.locator('[data-build-retry]').last().textContent(),/Исправить/);
+ assert.equal(await p.locator('[data-build-retry]').count(),0);
  assert.equal(await p.locator('[data-save-cad]').count(),2);
  // Fast 2-step flow, one direct request per step and no automatic retries.
  assert.deepEqual(seen,[{gem:false,step:1,count:1},{gem:false,step:2,count:1},{gem:true,step:1,count:1},{gem:true,step:2,count:1},{gem:true,step:1,count:1},{gem:true,step:2,count:2,needsInput:true}]);
- // Both a short continuation and the retry button must invoke the CAD Bridge
- // on the same original, without repeatedly nesting the original task.
+ // Short continuation must still invoke the CAD Bridge on the same original.
  await p.locator('#ai-input').fill('Продолжи');
  await p.locator('#ai-send-btn').click();
- await p.waitForFunction(()=>document.querySelectorAll('[data-build-retry]').length>=2,{},{timeout:45000});
+ await p.waitForFunction(()=>(document.getElementById('ai-messages').textContent.match(/Ответ получен, но чертёж требует уточнения/g)||[]).length>=2,{},{timeout:45000});
  assert.equal(seen.length,8);
- await p.locator('[data-build-retry]').last().click();
- await p.waitForFunction(()=>document.querySelectorAll('[data-build-retry]').length>=3,{},{timeout:45000});
- assert.equal(seen.length,9);
  assert.equal(await p.locator('[data-save-cad]').count(),2);
 
  assert.equal(await p.evaluate(k=>Boolean(JSON.parse(localStorage.getItem(k)).state.sheetCadDocument),wk),false);
