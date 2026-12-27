@@ -6122,10 +6122,37 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             if(!cadDraft)return true;
             if(run.cancelled||run.ctrl.signal.aborted)throw Error('Запрос остановлен');
             if(state!==requestState||!await CADRuntime.isFresh(state,cadDraft))throw Error('Проект или чертёж изменился во время CAD-расчёта. Повторите построение');
+            let holeRetryWarn='',prevCadDraft=null;
+            const foundHoles=(cadDraft.prepared?.blank?.holes||[]).length;
+            const readingMentionsHoles=typeof readingText==='string'&&/(?:отверст\w*|отв\.)/i.test(readingText)&&/(?:Ø|∅|⌀)\s*\d/i.test(readingText)&&!/сквозн\w*\s+отверстий[^.\n]{0,30}(?:нет|не\s+показан|отсутств)/i.test(readingText);
+            if(readingMentionsHoles&&foundHoles===0&&cadDraft.prepared?.plan){
+              const diamList=Array.from(new Set((readingText.match(/(?:Ø|∅|⌀)\s*\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(/\s+/g,'')))).slice(0,12).join(', ');
+              try{
+                if(state===requestState)journalAgent('CAD: на Шаге 1 найдены отверстия ('+(diamList||'Ø')+'), но Шаг 2 вернул 0 — автодозапрос отверстий (1/1)');
+                if(!run.cancelled&&!ctrl.signal.aborted)resetTimer();
+                const cp=cadDraft.prepared.plan,cb=cadDraft.prepared.blank;
+                const cStraights=(cp.zones||[]).filter(z=>z.kind==='straight').map(z=>Number((z.end-z.start).toFixed(2)));
+                const cBends=(cp.zones||[]).filter(z=>z.kind==='bend').map(z=>({radius:Number(z.r.toFixed(2)),angle:Number((z.alpha*180/Math.PI).toFixed(1)),dir:z.dir}));
+                const holeRetryPrompt=step2UserText+'\n\nВАЖНО: ты вернул пустой массив holes:[], хотя на Шаге 1 явно найдены отверстия ('+(diamList||'см. разбор')+'). СОХРАНИ этот профиль (t='+cp.t+', width='+(cb?.width?Number(cb.width.toFixed(2)):state.partWidth)+', straights='+JSON.stringify(cStraights)+', bends='+JSON.stringify(cBends)+') и ОБЯЗАТЕЛЬНО добавь ВСЕ видимые отверстия и группы □S (mountSquare) на соответствующие полки (если точные координаты размыты — оцени их визуально по пропорциям чертежа, НЕ оставляй holes:[]).';
+                const retryDraft=await CADRuntime.createDraft({state:requestState,evidence:null,signal:ctrl.signal,userText:holeRetryPrompt,readingText,complete:args=>callCadModel(args),resolveK:resolveCadK});
+                const retryHoles=(retryDraft?.prepared?.blank?.holes||[]).length;
+                if(retryDraft&&retryHoles>0&&(retryDraft.conflicts||[]).length<=(cadDraft.conflicts||[]).length){
+                  prevCadDraft=cadDraft;
+                  cadDraft=retryDraft;
+                  if(state===requestState)journalAgent('CAD: автодозапрос добавил отверстий: '+retryHoles);
+                }else{
+                  holeRetryWarn=' Внимание: на Шаге 1 найдены отверстия ('+(diamList||'Ø')+'), но модель вернула 0 отверстий — нажмите «🔍 Сверить с чертежом (ИИ)» или добавьте вручную кнопкой «+ Отв.».';
+                }
+              }catch(_eHoleRetry){
+                holeRetryWarn=' Внимание: на Шаге 1 найдены отверстия ('+(diamList||'Ø')+'), но модель вернула 0 отверстий — нажмите «🔍 Сверить с чертежом (ИИ)» или добавьте вручную кнопкой «+ Отв.».';
+              }
+            }
+            if(run.cancelled||run.ctrl.signal.aborted)throw Error('Запрос остановлен');
+            if(state!==requestState||!await CADRuntime.isFresh(state,cadDraft))throw Error('Проект или чертёж изменился во время CAD-расчёта. Повторите построение');
             const conflictHint=cadDraft.status==='preview_conflict'&&Array.isArray(cadDraft.conflicts)&&cadDraft.conflicts.length?(cadDraft.conflicts[0].message||cadDraft.conflicts[0].field||''):'';
             state.aiMessages[pendingIdx]={role:'assistant',
-              text:cadDraft.status==='preview_conflict'?'CAD-предпросмотр остановлен: обнаружено противоречие с признаками или размерами чертежа'+(conflictHint?' ('+conflictHint+')':'')+'. Проект не изменён.':'CAD-предпросмотр подготовлен. Это предварительная геометрия, не проверенная для производства. Просмотрите развёртку и 3D-модель; сохранение выполняется только после подтверждения.',
-              cadDraft,base:requestSnapshot,...(cadDraft.status==='preview_conflict'||cadDraft.needsVerification===true?{retryPrompt:D.retryTask(q).slice(0,2000),retryPhotoKey:drawing.key,retryError:JSON.stringify(cadDraft.conflicts.length?cadDraft.conflicts:cadDraft.qualityFlags||[]).slice(0,600)}:{})};
+              text:(cadDraft.status==='preview_conflict'?'CAD-предпросмотр остановлен: обнаружено противоречие с признаками или размерами чертежа'+(conflictHint?' ('+conflictHint+')':'')+'. Проект не изменён.':'CAD-предпросмотр подготовлен. Это предварительная геометрия, не проверенная для производства. Просмотрите развёртку и 3D-модель; сохранение выполняется только после подтверждения.')+holeRetryWarn,
+              cadDraft,...(prevCadDraft?{prevCadDraft}:{}),base:requestSnapshot,...(cadDraft.status==='preview_conflict'||cadDraft.needsVerification===true?{retryPrompt:D.retryTask(q).slice(0,2000),retryPhotoKey:drawing.key,retryError:JSON.stringify(cadDraft.conflicts.length?cadDraft.conflicts:cadDraft.qualityFlags||[]).slice(0,600)}:{})};
             renderAiMessages();
             return true;
           }
