@@ -86,7 +86,8 @@ function makeTextToCadPrompt(photoSha256,readingText,evidence){
     '- CURLED / ROLLED EDGE (завивка / завальцовка / петля Ø_inner, e.g. Ø4): model the curl as 3 consecutive 90° bends in the SAME dir (1,1,1) with radius = Ø_inner / 2 (e.g. 2) and tiny 0.2 mm spacer straights (e.g. straights:[85, 0.2, 0.2, 0.2] or segmentChain:[85, 0.2, 0.2, 0.2]). NEVER fail or ask for flange 1 because of a curl!\n'+
     '- NON-RECTANGULAR TABS / EARS (уши / выступы по краям развёртки): use schema 3 (`slesar.sheet-candidate/1`) with ONE closed `blank.outer` polygon (`M`/`L`/`Z` in `u,v` mm). `u` runs along the unfolded length (`u=0` left edge to `u={"zone":2*bends.length,"at":"end","offset":0}` right edge, perpendicular to bend lines); `v` runs across strip width. Each rectangular tab/ear MUST use 4 orthogonal step points `(u1,v_body)->(u1,v_tab)->(u2,v_tab)->(u2,v_body)` (repeating `u1`/`u2` so steps stay 90° square, never diagonal trapezoids!). If tabs appear on both edges (e.g. main body `v=8..150`, bottom tab to `v=0`, top tab to `v=158`), include both in the same `blank.outer` loop.\n'+
     '- Square mounting group □S (side S, 4 corner holes of diameter d around a central cutout): add `"mountSquare":{"size":S,"diameter":d}` directly on the central hole object — local JS expands all 4 corners at (±S/2, ±S/2).\n'+
-    '- Slots: add `"kind":"slot","length":L,"axis":"u|v"` (works in both schema 1 and schema 2).\n'+
+    '- Slots & rectangular cutouts: add `"kind":"slot","length":L,"axis":"u|v"` or `"kind":"rect","width":W,"height":H` (works in both schema 1 and schema 2; for schema 2 `width` is along `x`/across strip and `height` is along `y`/flange).\n'+
+    '- Shelf tabs/notches in schema 2 (`slesar.sheet-section/1`): optionally add `"tabs":[{"leg":0,"edge":"bottom|top","offset":10,"length":20,"height":8}]` (positive `height` = tab protruding outward, negative = notch cut inward) — local JS generates orthogonal `blank.outer` steps automatically.\n'+
     '- Do NOT return slesar.sheet-needs-input/1 for missing dimensions — estimate them visually instead. Use slesar.sheet-needs-input/1 ONLY if the image does not show a sheet-metal part at all.\n'+
     '1) PREFERRED WHEN FULL FLAT PATTERN IS DRAWN (with segmentChain or bendLines):\n'+
     '{"schema":"slesar.sheet-flat/1","photoSha256":"'+photoSha256+'","material":"steel|stainless|aluminum|unknown","thickness":1.5,"length":108.3,"width":26,"segmentChain":[8.7,21.8,44.3,14.9,18.7],"bends":[{"radius":1.5,"angle":90,"dir":1},{"radius":1.5,"angle":90,"dir":-1},{"radius":1.5,"angle":90,"dir":-1},{"radius":1.5,"angle":90,"dir":1}],"holes":[{"u":4,"v":5,"diameter":2.7},{"u":4,"v":21,"diameter":2.7},{"u":101.3,"v":5,"diameter":2.7},{"u":101.3,"v":21,"diameter":2.7}],"foldedSpans":[74,24.5],"missing":[],"unsupported":[]}\n'+
@@ -316,23 +317,26 @@ function expandMountSquare(h,isFlat){
 function dedupeFlatHoles(rawHoles,length,width,missing){
   const accepted=[];
   rawHoles.forEach((h,idx)=>{
-    const isSlot=h.kind==='slot';
-    const u=numeric(h.u),v=numeric(h.v),d=numeric(h.diameter),l=isSlot?numeric(h.length):d;
+    const isSlot=h.kind==='slot',isRect=h.kind==='rect';
+    const u=numeric(h.u),v=numeric(h.v);
+    const w=isRect?numeric(h.width??h.w):NaN,ht=isRect?numeric(h.height??h.h):NaN;
+    const d=isRect?Math.min(w,ht):numeric(h.diameter),l=isSlot?numeric(h.length):d;
     const axis=isSlot?(h.axis==='x'?'v':h.axis==='y'?'u':h.axis):null;
-    if(![u,v,d].every(finite)||d<=0||(isSlot&&(!finite(l)||l<d||!['u','v'].includes(axis))))return;
-    const rU=isSlot&&axis==='u'?l/2:d/2,rV=isSlot&&axis==='v'?l/2:d/2;
+    if(![u,v,d].every(finite)||d<=0||(isRect&&(!finite(w)||!finite(ht)||w<=0||ht<=0))||(isSlot&&(!finite(l)||l<d||!['u','v'].includes(axis))))return;
+    const rU=isRect?w/2:(isSlot&&axis==='u'?l/2:d/2),rV=isRect?ht/2:(isSlot&&axis==='v'?l/2:d/2);
     const clash=accepted.find(p=>{
-      if(!isSlot&&p.kind!=='slot')return Math.hypot(p.u-u,p.v-v)<Math.max(.5,(p.diameter+d)/2+1e-4);
-      const prU=p.kind==='slot'&&p.axis==='u'?p.length/2:p.diameter/2;
-      const prV=p.kind==='slot'&&p.axis==='v'?p.length/2:p.diameter/2;
+      if(!isSlot&&!isRect&&p.kind==='circle')return Math.hypot(p.u-u,p.v-v)<Math.max(.5,(p.diameter+d)/2+1e-4);
+      const prU=p.kind==='rect'?p.width/2:(p.kind==='slot'&&p.axis==='u'?p.length/2:p.diameter/2);
+      const prV=p.kind==='rect'?p.height/2:(p.kind==='slot'&&p.axis==='v'?p.length/2:p.diameter/2);
       return Math.abs(p.u-u)<prU+rU+1e-4&&Math.abs(p.v-v)<prV+rV+1e-4;
     });
     if(clash){
-      if(Math.hypot(clash.u-u,clash.v-v)>0.5)missing.push('Отверстие развёртки #'+(idx+1)+' (Ø'+d+') перекрывается с другим вырезом и пропущено.');
+      if(Math.hypot(clash.u-u,clash.v-v)>0.5)missing.push('Отверстие развёртки #'+(idx+1)+' ('+(isRect?w+'×'+ht:'Ø'+d)+') перекрывается с другим вырезом и пропущено.');
       return;
     }
-    if(!isSlot)accepted.push({kind:'circle',u,v,diameter:d});
-    else accepted.push({kind:'slot',u,v,diameter:d,length:l,axis});
+    if(isRect)accepted.push({kind:'rect',u,v,width:w,height:ht});
+    else if(isSlot)accepted.push({kind:'slot',u,v,diameter:d,length:l,axis});
+    else accepted.push({kind:'circle',u,v,diameter:d});
   });
   return accepted.slice(0,64);
 }
@@ -377,8 +381,13 @@ function validateFlat(flat,hash){
     inputError('Некорректные координаты отверстий на развёртке.');
   const expandedHoles=[];
   for(const h of flat.holes){
-    const isSlot=obj(h)&&h.kind==='slot';
-    if(isSlot){
+    const isSlot=obj(h)&&h.kind==='slot',isRect=obj(h)&&h.kind==='rect';
+    if(isRect){
+      if(!exactOpt(h,['kind','u','v'],['width','height','w','h','note','label']))inputError('Некорректные координаты отверстий на развёртке.');
+      const u=numeric(h.u),v=numeric(h.v),rw=numeric(h.width??h.w),rh=numeric(h.height??h.h);
+      if(![u,v,rw,rh].every(finite)||rw<=0||rh<=0)inputError('Некорректные координаты отверстий на развёртке.');
+      expandedHoles.push({kind:'rect',u,v,width:rw,height:rh});
+    }else if(isSlot){
       if(!exactOpt(h,['kind','u','v','diameter','length','axis'],['note','label']))inputError('Некорректные координаты отверстий на развёртке.');
       const u=numeric(h.u),v=numeric(h.v),diameter=numeric(h.diameter),len=numeric(h.length);
       const axis=h.axis==='x'?'v':h.axis==='y'?'u':h.axis;
@@ -458,6 +467,10 @@ function buildDimensionedFlat(flat,context){
   if(straights.some(s=>s<=0))inputError('Припуски соседних гибов пересекаются: проверьте линии, толщину, радиусы и K.');
   const P=(op,u,v)=>({op,u,v}),candidate={schema:'slesar.sheet-candidate/1',photoSha256:flat.photoSha256,sectionId:null,material:flat.material,thickness,straights,bends,
     blank:{outer:[P('M',0,0),P('L',length,0),P('L',length,width),P('L',0,width),{op:'Z'}],holes:flat.holes.map(h=>{
+      if(h.kind==='rect'){
+        const hw=h.width/2,hh=h.height/2;
+        return {kind:'path',path:[P('M',h.u-hw,h.v-hh),P('L',h.u+hw,h.v-hh),P('L',h.u+hw,h.v+hh),P('L',h.u-hw,h.v+hh),{op:'Z'}]};
+      }
       if(h.kind==='slot'&&h.length>h.diameter&&typeof CAD.slot==='function'){
         const pts=CAD.slot(0,0,h.diameter,h.length,h.axis,24);
         return {kind:'path',path:[P('M',h.u+pts[0].u,h.v+pts[0].v),...pts.slice(1).map(p=>P('L',h.u+p.u,h.v+p.v)),{op:'Z'}]};
@@ -493,7 +506,7 @@ function buildDimensionedFlat(flat,context){
 // Convert nominal dimensions into tangent lengths locally, without an AI-computed K or flat path.
 function sectionCandidate(section,hash,defaults={}){
   const required=['schema','photoSha256','material','thickness','width','lengths','bends','holes'];
-  const optional=['missing','unsupported','foldedSpans','analysis','materialGrade','coating','designation','partName','notes','title','description','comment'];
+  const optional=['missing','unsupported','foldedSpans','tabs','analysis','materialGrade','coating','designation','partName','notes','title','description','comment'];
   if(!obj(section))inputError('section: ожидается JSON-объект.');
   const absent=required.filter(k=>!Object.hasOwn(section,k));
   const extra=Object.keys(section).filter(k=>!required.includes(k)&&!optional.includes(k));
@@ -570,24 +583,27 @@ function sectionCandidate(section,hash,defaults={}){
     if(obj(h)&&h.mountSquare)expandedSectionHoles.push(...expandMountSquare(h,false));
   });
   expandedSectionHoles.slice(0,64).forEach((h,i)=>{
-    const isSlot=obj(h)&&h.kind==='slot';
-    const hx=numeric(h?.x),hy=numeric(h?.y),hd=numeric(h?.diameter),hl=isSlot?numeric(h?.length):NaN;
+    const isSlot=obj(h)&&h.kind==='slot',isRect=obj(h)&&h.kind==='rect';
+    const hx=numeric(h?.x),hy=numeric(h?.y),rw=isRect?numeric(h?.width??h?.w):NaN,rh=isRect?numeric(h?.height??h?.h):NaN;
+    const hd=isRect?Math.min(rw,rh):numeric(h?.diameter),hl=isSlot?numeric(h?.length):NaN;
     const hAxis=isSlot?(h.axis==='x'?'v':h.axis==='y'?'u':h.axis):null;
     const validBase=obj(h)&&Number.isInteger(h.leg)&&h.leg>=0&&h.leg<straights.length&&[hx,hy,hd].every(finite)&&hd>0&&bases.includes(h.basis)&&(h.from===undefined||h.from==='start'||h.from==='end');
-    const validShape=isSlot
-      ?exactOpt(h,['kind','leg','x','y','basis','diameter','length','axis'],['from','note','label'])&&finite(hl)&&hl>=hd&&['u','v'].includes(hAxis)
-      :exactOpt(h,['leg','x','y','basis','diameter'],['from','kind','mountSquare','note','label'])&&(h.kind===undefined||h.kind==='circle');
-    if(validBase){h={...h,x:hx,y:hy,diameter:hd,...(isSlot?{length:hl,axis:hAxis}:{})};}
+    const validShape=isRect
+      ?exactOpt(h,['kind','leg','x','y','basis'],['width','height','w','h','from','note','label'])&&finite(rw)&&finite(rh)&&rw>0&&rh>0
+      :isSlot
+        ?exactOpt(h,['kind','leg','x','y','basis','diameter','length','axis'],['from','note','label'])&&finite(hl)&&hl>=hd&&['u','v'].includes(hAxis)
+        :exactOpt(h,['leg','x','y','basis','diameter'],['from','kind','mountSquare','note','label'])&&(h.kind===undefined||h.kind==='circle');
+    if(validBase){h={...h,x:hx,y:hy,diameter:hd,...(isSlot?{length:hl,axis:hAxis}:isRect?{width:rw,height:rh}:{})};}
     const valid=validBase&&validShape;
     const from=h?.from==='end'?'end':'start';
     const y=valid?(from==='end'?straights[h.leg]-(h.y-setback(h.leg,h.basis)):h.y-setback(h.leg-1,h.basis)):NaN;
-    const rU=valid?(isSlot&&h.axis==='u'?h.length/2:h.diameter/2):NaN;
-    const rV=valid?(isSlot&&h.axis==='v'?h.length/2:h.diameter/2):NaN;
+    const rU=valid?(isRect?h.height/2:(isSlot&&h.axis==='u'?h.length/2:h.diameter/2)):NaN;
+    const rV=valid?(isRect?h.width/2:(isSlot&&h.axis==='v'?h.length/2:h.diameter/2)):NaN;
     const edgeEps=1e-5;
     if(!valid||y-rU<=edgeEps||y+rU>=straights[h.leg]-edgeEps||h.x-rV<=edgeEps||h.x+rV>=sectionWidth-edgeEps){
       missing.push('Отверстие '+(i+1)+' не перенесено: поверхность или координаты выходят за прямую зону.');return;
     }
-    if(!isSlot){
+    if(!isSlot&&!isRect){
       const clash=placedCircles.find(p=>p.leg===h.leg&&Math.hypot(p.y-y,p.x-h.x)<Math.max(.5,(p.d+h.diameter)/2+1e-4));
       if(clash){
         if(Math.hypot(clash.y-y,clash.x-h.x)>0.5)missing.push('Отверстие '+(i+1)+' (Ø'+h.diameter+') перекрывается с другим отверстием и пропущено.');
@@ -598,7 +614,16 @@ function sectionCandidate(section,hash,defaults={}){
     const margin=Math.min(h.x-rV,sectionWidth-h.x-rV),required=Math.max(1.5*t,2);
     if(margin+1e-8<required)tightMargins.push({index:i,leg:h.leg,margin,required});
     record('blank.holes.'+holes.length,'derived','Из координат на полке '+(h.leg+1)+(from==='end'?' (от дальнего края)':''));
-    if(isSlot&&h.length>h.diameter&&typeof CAD.slot==='function'){
+    if(isRect){
+      const uZone=h.leg*2;
+      holes.push({kind:'path',path:[
+        {op:'M',u:{zone:uZone,at:'start',offset:y-rU},v:h.x-rV},
+        {op:'L',u:{zone:uZone,at:'start',offset:y+rU},v:h.x-rV},
+        {op:'L',u:{zone:uZone,at:'start',offset:y+rU},v:h.x+rV},
+        {op:'L',u:{zone:uZone,at:'start',offset:y-rU},v:h.x+rV},
+        {op:'Z'}]});
+      holeSpecs.push({kind:'rect',leg:h.leg,x:h.x,y:h.y,basis:h.basis,from,width:h.width,height:h.height});
+    }else if(isSlot&&h.length>h.diameter&&typeof CAD.slot==='function'){
       const half=(h.length-h.diameter)/2,r=h.diameter/2,uZone=h.leg*2;
       const pts=CAD.slot(0,0,h.diameter,h.length,h.axis,24);
       const path=[{op:'M',u:{zone:uZone,at:'start',offset:y+pts[0].u},v:h.x+pts[0].v},
@@ -611,9 +636,35 @@ function sectionCandidate(section,hash,defaults={}){
     }
   });
   const end={zone:2*bends.length,at:'end',offset:0};
-  record('blank.outer','derived','Прямоугольная развёртка из номинальных размеров и локальных припусков');
+  const rawTabs=Array.isArray(section.tabs)?section.tabs.filter(tb=>obj(tb)&&Number.isInteger(tb.leg)&&tb.leg>=0&&tb.leg<straights.length&&['bottom','top'].includes(tb.edge)&&finite(numeric(tb.offset))&&finite(numeric(tb.length))&&numeric(tb.length)>0&&finite(numeric(tb.height))&&numeric(tb.height)!==0):[];
+  const minH=rawTabs.filter(tb=>tb.edge==='bottom'&&numeric(tb.height)>0).reduce((m,tb)=>Math.max(m,numeric(tb.height)),0);
+  const vBase=minH,vTop=vBase+sectionWidth;
+  let outer;
+  if(rawTabs.length){
+    const bot=rawTabs.filter(tb=>tb.edge==='bottom').sort((a,b)=>a.leg-b.leg||numeric(a.offset)-numeric(b.offset));
+    const top=rawTabs.filter(tb=>tb.edge==='top').sort((a,b)=>b.leg-a.leg||numeric(b.offset)-numeric(a.offset));
+    outer=[{op:'M',u:0,v:vBase}];
+    for(const tb of bot){
+      const o=Math.max(0,numeric(tb.offset)),l=Math.min(straights[tb.leg]-o,numeric(tb.length)),ht=numeric(tb.height);
+      if(l<=1e-3||vBase-ht<0)continue;
+      const z=tb.leg*2;
+      outer.push({op:'L',u:{zone:z,at:'start',offset:o},v:vBase},{op:'L',u:{zone:z,at:'start',offset:o},v:vBase-ht},{op:'L',u:{zone:z,at:'start',offset:o+l},v:vBase-ht},{op:'L',u:{zone:z,at:'start',offset:o+l},v:vBase});
+    }
+    outer.push({op:'L',u:end,v:vBase},{op:'L',u:end,v:vTop});
+    for(const tb of top){
+      const o=Math.max(0,numeric(tb.offset)),l=Math.min(straights[tb.leg]-o,numeric(tb.length)),ht=numeric(tb.height);
+      if(l<=1e-3||vTop+ht<=vBase)continue;
+      const z=tb.leg*2;
+      outer.push({op:'L',u:{zone:z,at:'start',offset:o+l},v:vTop},{op:'L',u:{zone:z,at:'start',offset:o+l},v:vTop+ht},{op:'L',u:{zone:z,at:'start',offset:o},v:vTop+ht},{op:'L',u:{zone:z,at:'start',offset:o},v:vTop});
+    }
+    outer.push({op:'L',u:0,v:vTop},{op:'Z'});
+    if(vBase>0)holes.forEach(h=>{if(h.kind==='circle')h.v+=vBase;else if(h.path)h.path.forEach(p=>{if(finite(p.v))p.v+=vBase;});});
+  }else{
+    outer=[{op:'M',u:0,v:0},{op:'L',u:end,v:0},{op:'L',u:end,v:sectionWidth},{op:'L',u:0,v:sectionWidth},{op:'Z'}];
+  }
+  record('blank.outer','derived',rawTabs.length?'Развёртка с ушами/вырезами на полках':'Прямоугольная развёртка из номинальных размеров и локальных припусков');
   return {schema:'slesar.sheet-candidate/1',photoSha256:hash,sectionId:null,material,thickness:t,straights,bends,
-    blank:{outer:[{op:'M',u:0,v:0},{op:'L',u:end,v:0},{op:'L',u:end,v:sectionWidth},{op:'L',u:0,v:sectionWidth},{op:'Z'}],holes},
+    blank:{outer,holes},
     provenance,missing:missing.slice(0,40),unsupported:section.unsupported,
     _sectionMeta:{width:sectionWidth,lengths:normLengths,holes:holeSpecs,foldedSpans,tightMargins,analysis:typeof section.analysis==='string'?section.analysis.slice(0,4000):null}};
 }

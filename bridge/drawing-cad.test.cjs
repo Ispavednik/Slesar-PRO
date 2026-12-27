@@ -295,4 +295,31 @@ test('numeric outer right edge within K-factor tolerance snaps to plan length wi
   assert.ok(draft.warnings.some(w=>w.includes('привязан к расчётной развёртке')));
 });
 
+test('slesar.sheet-section/1 expands kind:"rect" cutouts and shelf tabs into orthogonal blank contours',async()=>{
+  const digest=await B.hashOriginal(original);
+  const sec={
+    schema:'slesar.sheet-section/1',photoSha256:digest,material:'steel',thickness:1.5,width:50,
+    lengths:[{value:60,basis:'outer'},{value:80,basis:'outer'}],
+    bends:[{radius:2,angle:90,dir:1}],
+    holes:[{leg:0,x:25,y:25,basis:'outer',kind:'rect',width:12,height:10}],
+    tabs:[{leg:0,edge:'bottom',offset:10,length:15,height:8},{leg:1,edge:'top',offset:20,length:12,height:6}]
+  };
+  const draft=await B.requestCandidate({photoDataUrl:original,evidence:null,complete:async()=>JSON.stringify(sec),resolveK:async()=>({k:[0.35],kSource:'test'})});
+  assert.equal(draft.status,'preview_unverified');
+  assert.equal(draft.prepared.blank.holes.length,1);
+  assert.equal(draft.prepared.blank.holes[0].length,4);
+  assert.equal(draft.prepared.blank.width,50+8+6);
+});
 
+test('slesar.sheet-flat/1 supports kind:"rect" rectangular cutouts',async()=>{
+  const digest=await B.hashOriginal(original);
+  const flat={
+    schema:'slesar.sheet-flat/1',photoSha256:digest,material:'steel',thickness:1.5,length:100,width:50,
+    segmentChain:[40,60],bends:[{radius:1.5,angle:90,dir:1}],
+    holes:[{kind:'rect',u:20,v:25,width:14,height:10}]
+  };
+  const draft=await B.requestCandidate({photoDataUrl:original,evidence:null,complete:async()=>JSON.stringify(flat),resolveK:async()=>({k:[0.35],kSource:'test'})});
+  assert.equal(draft.status,'preview_unverified');
+  assert.equal(draft.prepared.blank.holes.length,1);
+  assert.equal(draft.prepared.blank.holes[0].length,4);
+});

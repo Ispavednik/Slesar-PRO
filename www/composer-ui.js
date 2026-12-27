@@ -7,6 +7,17 @@
   const cap=root.Capacitor,native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
   let plugin=null;try{if(native)plugin=cap.registerPlugin?cap.registerPlugin('TechnoSpeech'):cap.Plugins.TechnoSpeech;}catch(_){}
   const status=msg=>el('ai-compose-status').textContent=msg||'';
+  async function rotate90(f){
+    if(!f||f.kind!=='image')return;
+    const img=new Image();
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(Error('Ошибка поворота'));img.src=f.dataUrl;});
+    const c=document.createElement('canvas');c.width=img.height;c.height=img.width;
+    const ctx=c.getContext('2d');ctx.translate(c.width,0);ctx.rotate(Math.PI/2);ctx.drawImage(img,0,0);
+    const mime=/^data:image\/png/i.test(f.dataUrl)?'image/png':'image/jpeg';
+    f.dataUrl=c.toDataURL(mime,0.94);
+    if(!el('ai-attachment-preview').hidden&&el('ai-preview-name').textContent===f.name)el('ai-preview-image').src=f.dataUrl;
+    refresh();
+  }
   function refresh(){
     el('ai-photo-attach').disabled=busy||reading||!!voice;
     el('ai-mic-btn').hidden=!!voice;
@@ -21,6 +32,10 @@
       const item=document.createElement('div');item.className='ai-attachment';
       if(f.kind==='image'){const img=document.createElement('img');img.src=f.dataUrl;img.alt='Фото';item.append(img);}
       const desc=document.createElement('button');desc.type='button';desc.className='ai-attachment-name';desc.textContent=f.name;desc.title='Просмотр '+f.name;desc.addEventListener('click',()=>preview(f));item.append(desc);
+      if(f.kind==='image'){
+        const rot=document.createElement('button');rot.type='button';rot.className='btn';rot.textContent='↻';rot.title='Повернуть на 90°';rot.setAttribute('aria-label','Повернуть '+f.name);rot.disabled=busy||reading||!!voice;
+        rot.addEventListener('click',()=>{rotate90(f).catch(e=>status(e.message||'Ошибка поворота'));});item.append(rot);
+      }
       const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.textContent='✕';remove.setAttribute('aria-label','Удалить '+f.name);remove.disabled=busy||reading||!!voice;
       remove.addEventListener('click',()=>{files=files.filter(x=>x!==f);refresh();});item.append(remove);list.append(item);
     });

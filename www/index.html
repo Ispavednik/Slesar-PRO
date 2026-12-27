@@ -721,6 +721,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
                     <button type="button" class="btn" data-cam3d-view="front" title="Вид спереди">Фронт</button>
                     <button type="button" class="btn" data-cam3d-view="top" title="Вид сверху">Сверху</button>
                     <button type="button" class="btn" data-cam3d-view="side" title="Вид сбоку">Сбоку</button>
+                    <button type="button" class="btn" id="export-to-dev3d-btn" title="Передать согнутую деталь в Разработку 3D">↗ 3D</button>
                   </div>
                 </div>
                 <div class="controls-3d">
@@ -2013,7 +2014,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           ramBeam];
         return die.concat(punch,frame);
       }
-      function machineCapable(fp){return !!fp&&fp.valid!==false&&(['linear','box','panel'].includes(fp.kind)&&bendOrderFor(fp).length>0);}
+      function machineCapable(fp){return !!fp&&fp.valid!==false&&(['linear','box','panel','drawing'].includes(fp.kind)&&bendOrderFor(fp).length>0);}
       function machineAngle(fp,idx){return fp.kind==='box'?90:fp.angles[idx];}
       function machineDirection(fp,idx){return fp.kind==='box'?1:fp.dirs[idx];}
       function machineMark(fp,idx){
@@ -2072,6 +2073,11 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           const cut=computeLinearBending([reach+sb,flange.height],[flange.angle],[flange.dir],t,Number(state.radius),effectiveK(state),state.dimMode);
           const pose=machinePose(cut,t,m,[],0,f,flange.width,flip);
           return pose?{...pose,idx,panelSection:true,sectionAxis:'ребро '+flange.edge,...spatialMachineCheck(fp,t,m,done,idx,f,flip)}:null;
+        }
+        if(fp.kind==='drawing'){
+          const dt=fp.thickness||t,dr=fp.radii?.[idx]??Number(state.radius);
+          const cut=computeLinearBending(fp.tangents,fp.angles,fp.dirs,dt,dr,effectiveK(state),'tangent');
+          return cut&&cut.valid!==false?machinePose(cut,dt,m,done,idx,f,fp.partWidth||width,flip):null;
         }
         const factors=fp.angles.map((_,i)=>done.includes(i)?1:i===idx?f:0);
         const geom=fp.buildGeom(0,factors),arc=geom.bendArcs[idx],a=geom.straightPaths[idx],b=geom.straightPaths[idx+1];
@@ -4291,6 +4297,10 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           const sy=v=>yBar+(v-minV)*w/total;
           const ring=ps=>ps.map((p,i)=>(i?'L':'M')+n(sx(p.u))+' '+n(sy(p.v))).join(' ')+'Z';
           parts.push('<path d="'+[blank.outer,...blank.holes].map(ring).join(' ')+'" fill-rule="evenodd" fill="#274353" stroke="#38bdf8" stroke-width="1.5"/>');
+          blank.holes.forEach((h,hi)=>{
+            const pts=h.map(p=>n(sx(p.u))+','+n(sy(p.v))).join(' ');
+            parts.push('<polygon data-drawing-hole="'+hi+'" points="'+pts+'" fill="rgba(56,189,248,0.01)" stroke="transparent" stroke-width="4" style="cursor:pointer"/>');
+          });
           for(const z of fp.prepared.bendLines){
             const x=sx(z.u),i=z.index,color=i===state.activeBend?'#f59e0b':'#38bdf8';
             for(const [a,b] of z.intervals)line(x,sy(a),x,sy(b),color,'4 3');
@@ -4362,7 +4372,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
 
       function bendOrderFor(fp, preferred=state.bendOrder) {
         const ids=fp.angles ? fp.angles.map((a,i)=>a>0?i:-1).filter(i=>i>=0) : (fp.kind==='box'&&fp.bendCount===8 ? [4,5,6,7,0,1,2,3] : Array.from({length:fp.bendCount},(_,i)=>i));
-        return (fp.kind==='linear'||fp.kind==='box'||fp.kind==='panel') && Array.isArray(preferred)&&preferred.length===ids.length&&new Set(preferred).size===ids.length&&preferred.every(i=>ids.includes(i))?preferred.slice():ids;
+        return (fp.kind==='linear'||fp.kind==='box'||fp.kind==='panel'||fp.kind==='drawing') && Array.isArray(preferred)&&preferred.length===ids.length&&new Set(preferred).size===ids.length&&preferred.every(i=>ids.includes(i))?preferred.slice():ids;
       }
       function foldFactors(fp, ff) {
         const active=bendOrderFor(fp);
@@ -5729,6 +5739,21 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             };
             const shapeHint=aiShapeHintText(requestState.aiShapeHint);
             const chatItems=items.length?await shrinkChatItems(items):items;
+            const curCadDoc=!chatItems.some(a=>a&&a.kind==='image')&&!clarifyOnly&&!/перечита|заново|с\s+нуля/i.test(q)?CADRuntime.projectGeometry(requestState.sheetCadDocument):null;
+            if(curCadDoc&&/(поменя|измен|исправ|поправ|сделай|поставь|удал|добав|ширин|полк|диаметр|толщин|радиус|отверст|Ø|ø)/i.test(q)){
+              const c=curCadDoc.document?.candidate||{},p=curCadDoc.prepared?.plan;
+              const patchSys='Ты ИИ-технолог 2.0. У пользователя УЖЕ построена листовая CAD-деталь. Примени ТОЛЬКО запрошенную правку и верни ОДИН ```json``` блок с вызовом инструмента `edit_cad_drawing`.\nФормат: ```json\n{"actions":[{"tool":"edit_cad_drawing","args":{"straights":[136,142,125],"width":56}}]}\n```\nДоступные поля в args (передавай только те, что меняются): `straights` (массив длин прямых зон), `width` (ширина полосы), `thickness`, `k`, `bends` (`[{radius,angle,dir}]`), `holes` (полный массив `blank.holes`).';
+              const patchUser='Запрос пользователя: '+q+'\nТекущая модель: '+JSON.stringify({thickness:p?.t??c.thickness,width:curCadDoc.prepared?.blank?.width,straights:c.straights,bends:c.bends,holes:(c.blank?.holes||[]).slice(0,64)});
+              const patchRaw=await callCadTextOnly({system:patchSys,user:patchUser});
+              const patchParsed=extractAgentActions(patchRaw);
+              if(patchParsed.actions?.some(a=>a.tool==='edit_cad_drawing')){
+                const out=runAgentActions(patchParsed.actions);
+                if(state===requestState){renderAll();persistWorkspace();}
+                state.aiMessages[pendingIdx]={role:'assistant',text:patchParsed.cleanText||'Параметры CAD-чертежа обновлены по вашему запросу.',actions:patchParsed.actions,executionStatus:'Правка применена'};
+                renderAiMessages();
+                return true;
+              }
+            }
             const readDrawingPlainText=async(originalImage,forClarify=false,retryContext='')=>{
               if(run.ctrl.signal.aborted)throw Error('Запрос остановлен');
               const hasExtraImages=chatItems.some(a=>a&&a.kind==='image');
@@ -7368,6 +7393,32 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         }
         bindFeatureDrag('section-preview');
         bindFeatureDrag('flat-preview');
+        document.getElementById('flat-preview')?.addEventListener('click',e=>{
+          const el=e.target.closest?.('[data-drawing-hole]');if(!el)return;
+          const idx=Number(el.getAttribute('data-drawing-hole'));
+          const RT=window.SlesarDrawingCadRuntime,doc=state.sheetCadDocument;
+          if(!RT||!doc?.candidate?.blank?.holes?.[idx])return;
+          const h=doc.candidate.blank.holes[idx],holes=doc.candidate.blank.holes.slice();
+          if(h.kind==='circle'){
+            const curU=typeof h.u==='number'?h.u:Number(el.getBoundingClientRect().width?0:0);
+            const proj=RT.projectGeometry(doc),ring=proj?.prepared?.blank?.holes?.[idx];
+            const u0=ring?(Math.min(...ring.map(p=>p.u))+Math.max(...ring.map(p=>p.u)))/2:0;
+            const v0=ring?(Math.min(...ring.map(p=>p.v))+Math.max(...ring.map(p=>p.v)))/2:h.v;
+            const ans=prompt('Отверстие #'+(idx+1)+' — введите: Ø, u, v (мм)\nили 0 чтобы удалить',String(h.diameter).replace('.',',')+', '+u0.toFixed(1).replace('.',',')+', '+v0.toFixed(1).replace('.',','));
+            if(ans===null)return;
+            const parts=ans.trim().split(/[\s,;]+/).map(s=>Number(s.replace(',','.')));
+            if(parts[0]===0){holes.splice(idx,1);}
+            else if(Number.isFinite(parts[0])&&parts[0]>0){
+              const nu=Number.isFinite(parts[1])?parts[1]:u0,nv=Number.isFinite(parts[2])?parts[2]:v0;
+              holes[idx]={kind:'circle',u:nu,v:nv,diameter:parts[0]};
+            }else return;
+          }else{
+            if(!confirm('Удалить вырез #'+(idx+1)+' с развёртки?'))return;
+            holes.splice(idx,1);
+          }
+          try{RT.syncProject(state,RT.reviseDocument({document:doc,edits:{holes}}));renderAll();persistWorkspace();showToast('Развёртка обновлена');}
+          catch(err){showToast(err?.message||'Не удалось обновить вырез');}
+        });
 
         // Touch/pointer pan + 2-finger pinch zoom helper for images (#photo-inline-stage, #photo-full-stage)
         function createPhotoZoom(stageId, imgId, labelId) {
@@ -7634,6 +7685,35 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             else if (v === 'side') cam3d = { yaw: -Math.PI / 2, pitch: 0, zoom: 1, panX: 0, panY: 0 };
             render3DCanvas(computeCurrentProject());
           });
+        });
+        document.getElementById('export-to-dev3d-btn')?.addEventListener('click', () => {
+          const fp = computeCurrentProject();
+          if (!fp || fp.valid === false || fp.kind === 'empty') { showToast('Нет допустимой детали для переноса'); return; }
+          const t = Math.max(0.5, Number(fp.thickness || state.thickness) || 1.5);
+          const W = Math.max(5, Number(fp.partWidth || state.partWidth) || 50);
+          const cmds = [{ type: 'ai_3d_cmd', cmd: 'assy_op', op: 'clear' }];
+          if (fp.kind === 'linear' || fp.kind === 'drawing') {
+            const sec = fp.kind === 'drawing'
+              ? computeLinearBending(fp.tangents, fp.angles, fp.dirs, t, fp.radii?.[0] ?? (Number(state.radius) || 1), effectiveK(state), 'tangent')
+              : fp;
+            const geom = sec && sec.valid !== false ? sec.buildGeom(0, foldFactors(sec, (Number(state.foldPct) || 100) / 100)) : null;
+            if (!geom || !geom.straightPaths?.length) { showToast('Не удалось построить полки для 3D'); return; }
+            let minZ = Infinity;
+            const plates = geom.straightPaths.map((s, i) => {
+              const mx = (s.x1 + s.x2) / 2, mz = -(s.y1 + s.y2) / 2;
+              if (mz < minZ) minZ = mz;
+              return { name: 'Полка ' + (i + 1), l: Math.max(1, s.length), x: Number(mx.toFixed(2)), z: mz, ry: Number((s.dirRad * 180 / Math.PI).toFixed(2)) };
+            });
+            plates.forEach(p => cmds.push({ type: 'ai_3d_cmd', cmd: 'add_shape', args: { kind: 'plate', name: p.name, w: W, l: p.l, h: t, x: p.x, y: 0, z: Number((p.z - minZ).toFixed(2)), rx: 0, ry: p.ry, rz: 0 } }));
+          } else if (fp.kind === 'plate') {
+            cmds.push({ type: 'ai_3d_cmd', cmd: 'add_shape', args: { kind: 'plate', name: 'Пластина', w: W, l: Math.max(5, Number(fp.flatLength) || 80), h: t, x: 0, y: 0, z: 0 } });
+          } else {
+            cmds.push({ type: 'ai_3d_cmd', cmd: 'add_shape', args: { kind: 'plate', name: 'Заготовка', w: Math.max(5, Number(fp.flatY || W)), l: Math.max(5, Number(fp.flatLength) || 80), h: t, x: 0, y: 0, z: 0 } });
+          }
+          cmds.push({ type: 'ai_3d_cmd', cmd: 'assy_op', op: 'base' }, { type: 'ai_3d_cmd', cmd: 'assy_op', op: 'focus' });
+          if (typeof window.openRazrabotka3D === 'function') window.openRazrabotka3D();
+          if (typeof window.dispatchAi3dCmd === 'function') cmds.forEach(c => window.dispatchAi3dCmd(c));
+          showToast('Деталь передана в Разработку 3D');
         });
 
         document.getElementById('zoom-out-3d').addEventListener('click',()=>{cam3d.zoom=Math.max(0.35,cam3d.zoom/1.2);render3DCanvas(computeCurrentProject());});
