@@ -6287,8 +6287,17 @@ function renderShapesLibMenu(){
     } else if(e.data.type === 'load_project_scene' && Array.isArray(e.data.shapes)){
       state.shapes = JSON.parse(JSON.stringify(e.data.shapes));
       state.bends = Array.isArray(e.data.bends) ? JSON.parse(JSON.stringify(e.data.bends)) : [];
+      if(Number(e.data.thickness) > 0) state.thickness = Number(e.data.thickness);
+      if(e.data.foldPct !== undefined && Number.isFinite(Number(e.data.foldPct))) state.foldPct = Math.max(0, Math.min(100, Number(e.data.foldPct)));
+      var maxLoadedId = 0;
+      state.shapes.forEach(function(s){ if(Number(s.id) > maxLoadedId) maxLoadedId = Number(s.id); });
+      state.bends.forEach(function(b){ if(Number(b.id) > maxLoadedId) maxLoadedId = Number(b.id); });
+      if(maxLoadedId >= nextId) nextId = maxLoadedId + 1;
+      if(state.bends.length){ state.assyMode = false; state.mergedView = false; }
       state.assySelId = null; state.assyMultiSel = []; state.selected = null;
-      renderAll(); if(state.mode === '3d'){ focusCameraOn3D(false); renderAssyInspector(true); renderAssy3D(); }
+      if(e.data.mode === '2d' || e.data.mode === '3d') state.mode = e.data.mode;
+      renderAll();
+      if(state.mode === '3d'){ focusCameraOn3D(false); render3D(); }
       broadcast3DSceneState(true);
     }
   });

@@ -875,6 +875,31 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         <label class="field-label" for="ai-shop-rules">Доп. правила цеха</label>
         <textarea id="ai-shop-rules" class="input-plain ai2-rules-ta" placeholder="Например: сталь 09Г2С, стенка конуса 4 мм, фланец 14 мм, K=0.35…"></textarea>
       </div>
+      <details id="ai-skill-prompts-details" class="field" style="border:1px solid var(--border);border-radius:8px;padding:6px 8px;margin-top:2px;">
+        <summary class="field-label" style="cursor:pointer;margin:0;">Скилл чертежей (промпты)</summary>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+          <div>
+            <div class="row-between" style="gap:6px;margin-bottom:4px;">
+              <label class="field-label" for="ai-skill-step1" style="margin:0;">Шаг 1 — чтение фото <span id="ai-skill-step1-badge" class="muted" style="font-size:10.5px;">· Заводской</span></label>
+              <div class="row-gap" style="gap:4px;">
+                <button type="button" class="btn" id="ai-skill-step1-copy" title="Скопировать промпт Шага 1" style="min-height:24px;padding:0 7px;font-size:11.5px;">📋</button>
+                <button type="button" class="btn" id="ai-skill-step1-reset" title="Сбросить к заводскому" style="min-height:24px;padding:0 7px;font-size:11px;">↺ Сброс</button>
+              </div>
+            </div>
+            <textarea id="ai-skill-step1" class="input-plain ai2-rules-ta" style="min-height:84px;font-size:11.5px;" placeholder="Оставьте пустым — используется встроенный промпт чтения ЕСКД."></textarea>
+          </div>
+          <div>
+            <div class="row-between" style="gap:6px;margin-bottom:4px;">
+              <label class="field-label" for="ai-skill-step2" style="margin:0;">Шаг 2 — доп. правила CAD <span id="ai-skill-step2-badge" class="muted" style="font-size:10.5px;">· Заводской</span></label>
+              <div class="row-gap" style="gap:4px;">
+                <button type="button" class="btn" id="ai-skill-step2-copy" title="Скопировать правила Шага 2" style="min-height:24px;padding:0 7px;font-size:11.5px;">📋</button>
+                <button type="button" class="btn" id="ai-skill-step2-reset" title="Сбросить к заводскому" style="min-height:24px;padding:0 7px;font-size:11px;">↺ Сброс</button>
+              </div>
+            </div>
+            <textarea id="ai-skill-step2" class="input-plain ai2-rules-ta" style="min-height:68px;font-size:11.5px;" placeholder="Доп. правила для Шага 2 и сверки (JSON-схема защищена в коде)."></textarea>
+          </div>
+        </div>
+      </details>
       <div class="field"><label class="field-label" for="ai-provider">Провайдер</label><select id="ai-provider" class="input-plain"></select></div>
       <div class="field" id="ai-provider-name-wrap" hidden><label class="field-label" for="ai-provider-name">Название провайдера</label><input id="ai-provider-name" class="input-plain" maxlength="60" placeholder="Например: мой API"></div>
       <div class="muted" id="ai-storage-status" role="status" aria-live="polite" style="font-size:11px"></div>
@@ -4593,7 +4618,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         const rot = (x, y, z) => {
           if (isZUp) {
             const rx = x * cyaw - y * syaw, ry = x * syaw + y * cyaw;
-            return { x: rx, y: -(z * cpitch - ry * spitch), d: z * spitch + ry * cpitch };
+            return { x: rx, y: -(ry * spitch + z * cpitch), d: ry * cpitch - z * spitch };
           }
           const rx = x * cyaw - z * syaw, rz = x * syaw + z * cyaw;
           return { x: rx, y: y * cpitch - rz * spitch, d: y * spitch + rz * cpitch };
@@ -5785,7 +5810,10 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
               const extraCount=chatItems.filter(a=>a&&a.kind==='image').length;
               run.stage=(forClarify?'Уточнение чертежа':'Шаг 1/2: читаю чертёж')+' ('+cfg.model+(origKb?' · '+(origKb>=1024?(origKb/1024).toFixed(1)+' МБ':origKb+' КБ'):'')+(extraCount?' · фрагментов '+extraCount:'')+')';
               if(state===requestState)journalAgent('CAD шаг 1/2 (свободное чтение фото, без JSON): '+cfg.model+(origKb?' · оригинал '+origKb+' КБ':' · по памяти + фрагменты '+extraCount));
-              const readPrompt='Прочитай этот чертёж (технический) по-русски. Не пиши JSON.\nПЕРВОЙ СТРОКОЙ строго выведи классификацию детали (ровно одно слово из списка):\nКЛАСС: ЛИСТ_ГИБКА | ЛИСТ_ПЛАСТИНА | ЛИСТ_КОРОБ | ЛИСТ_ОБЕЧАЙКА | ЛИСТ_КОНУС | СБОРКА_3D\n(ЛИСТ_ГИБКА — полоса/кронштейн с прямыми гибами или лист с завивкой/завальцовкой кромки; ЛИСТ_ПЛАСТИНА — плоский лист/развёртка с вырезами и выступами без гибов; ЛИСТ_КОРОБ — короб с бортами по периметру; ЛИСТ_ОБЕЧАЙКА — цилиндр/дуга из листа; ЛИСТ_КОНУС — конус; СБОРКА_3D — сварной каркас, рама, прутки, точёный вал, фланец, корпус или многодетальный узел).\n\nАЛГОРИТМ ЧТЕНИЯ (пройди строго по 4 зонам, не пропускай мелкие выноски):\n1) ОРИЕНТАЦИЯ И ШТАМП: если лист повёрнут на 90°/180°, мысленно выровняй его по тексту штампа и ТТ. Считай номер, материал и масштаб.\n2) ТТ И ВЫНОСКИ НА ПОЛЯХ: обязательно проверь линии-выноски — в ЕСКД толщина плоской детали часто пишется как «s1,5», «s2», «S3» на полке-выноске (или «1*» у стенки на согнутом виде)! Зафиксируй Ra, неуказанные радиусы R и примечания про звёздочку «*» (размеры для справок).\n3) КАРТА ВИДОВ (ПРАВИЛО «ОТ ВИДА ПРОФИЛЯ»): сначала найди ЕДИНСТВЕННЫЙ вид, где видна толщина листа (например, «1*») и радиусы гибов («R1») — это главный вид профиля. ВСЕ длины полок (Полка 0, Перемычка 1, Полка 2…) и форму профиля считывай СТРОГО с него! Общая сторона, одинаковая на ортогональных видах полок (например, 56 или 24+32=56), — это единая ширина полосы W (перпендикулярно виду профиля), НЕ путай её с длиной полки или габаритом 142*! Если между видами стоит знак развёртки «○→», один вид — плоская развёртка, соседний — готовая деталь; если вид обозначен буквой («А», «Б», «Вид А») и знака «○→» НЕТ — это проекция ОДНОЙ полки/стенки, а не вся развёртка.\n4) ДЕРЕВО ПРИЗНАКОВ И ПОЛЯРНОСТЬ:\n   - Заготовка: толщина t (из s... или ТТ), единая поперечная ширина полосы W вдоль линии гиба (НЕ путай W с длиной полки!).\n   - Операции и ЗНАКИ ГИБОВ: для ЛИСТ_ГИБКА перечисли по порядку все полки (Полка 0, Полка 1, Полка 2…), для КАЖДОЙ полки укажи её длину вдоль сечения (если размер не проставлен — дай визуальную оценку относительно соседней полки) и какие отверстия лежат именно на ней. ЗНАКИ ГИБОВ при обходе профиля: П/U-профиль (обе полки в одну сторону) = ОДИНАКОВЫЕ (+1, +1 или −1, −1); Z-профиль (в разные стороны) = РАЗНЫЕ (+1, −1); шляпа/омега = (+1, −1, −1, +1)! Если на конце круглая завивка/завальцовка кромки (петля Øвнутр) — опиши прямую часть до петли, Øвнутр, Øнаруж = Øвнутр + 2·t, и укажи, что для гибки это 3 последовательных гиба по 90° в одном направлении с R = Øвнутр/2! Для СБОРКА_3D / дуг — все элементы, диаметры, углы дуг и высоты.\n   - Привязка сторон (ЛЕВО / ПРАВО / ВЕРХ / НИЗ): всегда чётко указывай, у какой кромки находятся выступы/уши (например, «у левой кромки u=0»), а у какой — гибы/завивка («на противоположной правой кромке»), не называй смещённый выступ центральным!\n   - Контурные уступы и выступы (уши): ширина × глубина и привязка от базовой кромки.\n   - Полярность круглых элементов и □S: чётко различай сквозное отверстие vs петлю/завиток vs стержень/ось. Если рядом с круглым отверстием ØD и выноской «4 отв. Ød» / «16 отв. Ød» стоит размер □S (например, □17, □22, □30) — это МЕЖЦЕНТРОВОЙ КВАДРАТ крепления 4 мелких отверстий по углам вокруг ØD (для mountSquare), а НЕ квадратный вырез! Укажи, к какой полке/грани относится каждая группа отверстий.\n   - ПРАВИЛО РАЗМЕРОВ ЕСКД: проверяй, от какой линии идут выносные линии! Параллельные размеры от одной общей базы (например, 400 и 900) НЕ складывай.\nЯвно отделяй «ТОЧНО ПРОЧИТАНО» от «ОЦЕНИВАЮ ПРИМЕРНО».'
+              const defaultReadPrompt='Прочитай этот чертёж (технический) по-русски. Не пиши JSON.\nПЕРВОЙ СТРОКОЙ строго выведи классификацию детали (ровно одно слово из списка):\nКЛАСС: ЛИСТ_ГИБКА | ЛИСТ_ПЛАСТИНА | ЛИСТ_КОРОБ | ЛИСТ_ОБЕЧАЙКА | ЛИСТ_КОНУС | СБОРКА_3D\n(ЛИСТ_ГИБКА — полоса/кронштейн с прямыми гибами или лист с завивкой/завальцовкой кромки; ЛИСТ_ПЛАСТИНА — плоский лист/развёртка с вырезами и выступами без гибов; ЛИСТ_КОРОБ — короб с бортами по периметру; ЛИСТ_ОБЕЧАЙКА — цилиндр/дуга из листа; ЛИСТ_КОНУС — конус; СБОРКА_3D — сварной каркас, рама, прутки, точёный вал, фланец, корпус или многодетальный узел).\n\nАЛГОРИТМ ЧТЕНИЯ (пройди строго по 4 зонам, не пропускай мелкие выноски):\n1) ОРИЕНТАЦИЯ И ШТАМП: если лист повёрнут на 90°/180°, мысленно выровняй его по тексту штампа и ТТ. Считай номер, материал и масштаб.\n2) ТТ И ВЫНОСКИ НА ПОЛЯХ: обязательно проверь линии-выноски — в ЕСКД толщина плоской детали часто пишется как «s1,5», «s2», «S3» на полке-выноске (или «1*» у стенки на согнутом виде)! Зафиксируй Ra, неуказанные радиусы R и примечания про звёздочку «*» (размеры для справок).\n3) КАРТА ВИДОВ (ПРАВИЛО «ОТ ВИДА ПРОФИЛЯ»): сначала найди ЕДИНСТВЕННЫЙ вид, где видна толщина листа (например, «1*») и радиусы гибов («R1») — это главный вид профиля. ВСЕ длины полок (Полка 0, Перемычка 1, Полка 2…) и форму профиля считывай СТРОГО с него! Общая сторона, одинаковая на ортогональных видах полок (например, 56 или 24+32=56), — это единая ширина полосы W (перпендикулярно виду профиля), НЕ путай её с длиной полки или габаритом 142*! Если между видами стоит знак развёртки «○→», один вид — плоская развёртка, соседний — готовая деталь; если вид обозначен буквой («А», «Б», «Вид А») и знака «○→» НЕТ — это проекция ОДНОЙ полки/стенки, а не вся развёртка.\n4) ДЕРЕВО ПРИЗНАКОВ И ПОЛЯРНОСТЬ:\n   - Заготовка: толщина t (из s... или ТТ), единая поперечная ширина полосы W вдоль линии гиба (НЕ путай W с длиной полки!).\n   - Операции и ЗНАКИ ГИБОВ: для ЛИСТ_ГИБКА перечисли по порядку все полки (Полка 0, Полка 1, Полка 2…), для КАЖДОЙ полки укажи её длину вдоль сечения (если размер не проставлен — дай визуальную оценку относительно соседней полки) и какие отверстия лежат именно на ней. ЗНАКИ ГИБОВ при обходе профиля: П/U-профиль (обе полки в одну сторону) = ОДИНАКОВЫЕ (+1, +1 или −1, −1); Z-профиль (в разные стороны) = РАЗНЫЕ (+1, −1); шляпа/омега = (+1, −1, −1, +1)! Если на конце круглая завивка/завальцовка кромки (петля Øвнутр) — опиши прямую часть до петли, Øвнутр, Øнаруж = Øвнутр + 2·t, и укажи, что для гибки это 3 последовательных гиба по 90° в одном направлении с R = Øвнутр/2! Для СБОРКА_3D / дуг — все элементы, диаметры, углы дуг и высоты.\n   - Привязка сторон (ЛЕВО / ПРАВО / ВЕРХ / НИЗ): всегда чётко указывай, у какой кромки находятся выступы/уши (например, «у левой кромки u=0»), а у какой — гибы/завивка («на противоположной правой кромке»), не называй смещённый выступ центральным!\n   - Контурные уступы и выступы (уши): ширина × глубина и привязка от базовой кромки.\n   - Полярность круглых элементов и □S: чётко различай сквозное отверстие vs петлю/завиток vs стержень/ось. Если рядом с круглым отверстием ØD и выноской «4 отв. Ød» / «16 отв. Ød» стоит размер □S (например, □17, □22, □30) — это МЕЖЦЕНТРОВОЙ КВАДРАТ крепления 4 мелких отверстий по углам вокруг ØD (для mountSquare), а НЕ квадратный вырез! Укажи, к какой полке/грани относится каждая группа отверстий.\n   - ПРАВИЛО РАЗМЕРОВ ЕСКД: проверяй, от какой линии идут выносные линии! Параллельные размеры от одной общей базы (например, 400 и 900) НЕ складывай.\nЯвно отделяй «ТОЧНО ПРОЧИТАНО» от «ОЦЕНИВАЮ ПРИМЕРНО».';
+              window.TECHNOCEKH_DEFAULT_READ_PROMPT=defaultReadPrompt;
+              let customReadPrompt='';try{customReadPrompt=String(localStorage.getItem('tehnolog_ceh_ai_skill_step1_v1')||'').trim();}catch(_){}
+              const readPrompt=(customReadPrompt||defaultReadPrompt)
                 +(shapeHint?'\n\n'+shapeHint:'')
                 +shopRulesNote
                 +(retryContext?'\n\nВНИМАНИЕ — ПОВТОРНОЕ ЧТЕНИЕ ПОСЛЕ ОШИБКИ (перепроверь по картинке):\n'+retryContext.slice(0,1200):'')
@@ -5926,7 +5954,9 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
               renderAiMessages();
               return true;
             }
-            const step2UserText=q+(shapeHint?'\n\n'+shapeHint:'')+(userNotes?'\n\nУточнения пользователя из чата:\n'+userNotes:'');
+            let customStep2Rules='';try{customStep2Rules=String(localStorage.getItem('tehnolog_ceh_ai_skill_step2_v1')||'').trim();}catch(_){}
+            const step2SkillNote=customStep2Rules?'\n\nДОП. ПРАВИЛА ПОЛЬЗОВАТЕЛЯ ДЛЯ СБОРКИ CAD:\n'+customStep2Rules:'';
+            const step2UserText=q+(shapeHint?'\n\n'+shapeHint:'')+shopRulesNote+step2SkillNote+(userNotes?'\n\nУточнения пользователя из чата:\n'+userNotes:'');
             const clsMatch=String(readingText||'').match(/КЛАСС\s*:\s*(ЛИСТ_ГИБКА|ЛИСТ_ПЛАСТИНА|ЛИСТ_КОРОБ|ЛИСТ_ОБЕЧАЙКА|ЛИСТ_КОНУС|СБОРКА_3D)/i);
             const readingClass=clsMatch?clsMatch[1].toUpperCase():'';
             const isNonSheetSolidReading=(txt,hint)=>{
@@ -7786,30 +7816,52 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           if (!fp || fp.valid === false || fp.kind === 'empty') { showToast('Нет допустимой детали для переноса'); return; }
           const t = Math.max(0.5, Number(fp.thickness || state.thickness) || 1.5);
           const W = Math.max(5, Number(fp.partWidth || state.partWidth) || 50);
-          const cmds = [{ type: 'ai_3d_cmd', cmd: 'assy_op', op: 'clear' }];
-          if (fp.kind === 'linear' || fp.kind === 'drawing') {
-            const sec = fp.kind === 'drawing'
-              ? computeLinearBending(fp.tangents, fp.angles, fp.dirs, t, fp.radii?.[0] ?? (Number(state.radius) || 1), effectiveK(state), 'tangent')
-              : fp;
-            const geom = sec && sec.valid !== false ? sec.buildGeom(0, foldFactors(sec, (Number(state.foldPct) || 100) / 100)) : null;
-            if (!geom || !geom.straightPaths?.length) { showToast('Не удалось построить полки для 3D'); return; }
-            let minZ = Infinity;
-            const plates = geom.straightPaths.map((s, i) => {
-              const my = (s.x1 + s.x2) / 2, mz = (s.y1 + s.y2) / 2;
-              const loZ = Math.min(s.y1, s.y2);
-              if (loZ < minZ) minZ = loZ;
-              return { name: 'Полка ' + (i + 1), l: Math.max(1, s.length), y: Number(my.toFixed(2)), z: mz, rx: Number((s.dirRad * 180 / Math.PI).toFixed(2)) };
+          const L = Math.max(5, Number(fp.flatLength) || 80);
+          const foldPct = Math.max(0, Math.min(100, Number(state.foldPct ?? 100)));
+          let nextShapeId = 1;
+          const gid = 1;
+          const sheetId = nextShapeId++;
+          const shapes = [{ id: sheetId, kind: 'rect', op: 'add', name: 'Развёртка ' + L.toFixed(1) + '×' + W.toFixed(1), visible: true, x: -L / 2, y: -W / 2, w: L, h: W, r: 0, extH: t, groupId: gid }];
+          const bends = [];
+          const holesSrc = fp.kind === 'drawing' ? (state.sheetCadDocument?.prepared?.blank?.holes || []) : (fp.blank?.holes || []);
+          holesSrc.forEach((h, i) => {
+            if (!Array.isArray(h) || h.length < 3) return;
+            let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+            h.forEach(p => { if (p.u < minU) minU = p.u; if (p.u > maxU) maxU = p.u; if (p.v < minV) minV = p.v; if (p.v > maxV) maxV = p.v; });
+            const cu = (minU + maxU) / 2 - L / 2;
+            const cv = (minV + maxV) / 2 - W / 2;
+            const hu = Math.max(0.5, maxU - minU), hv = Math.max(0.5, maxV - minV);
+            if (Math.abs(hu - hv) <= Math.max(0.8, 0.12 * Math.max(hu, hv))) {
+              shapes.push({ id: nextShapeId++, kind: 'circle', op: 'sub', name: 'Отв. Ø' + (hu).toFixed(1), visible: true, x: Number(cu.toFixed(2)), y: Number(cv.toFixed(2)), r: Number((Math.max(hu, hv) / 2).toFixed(2)), groupId: gid });
+            } else {
+              shapes.push({ id: nextShapeId++, kind: 'rect', op: 'sub', name: 'Вырез ' + (i + 1), visible: true, x: Number((cu - hu / 2).toFixed(2)), y: Number((cv - hv / 2).toFixed(2)), w: Number(hu.toFixed(2)), h: Number(hv.toFixed(2)), r: 0, groupId: gid });
+            }
+          });
+          if (fp.kind === 'drawing' && state.sheetCadDocument?.prepared?.plan?.zones) {
+            let bIdx = 0;
+            state.sheetCadDocument.prepared.plan.zones.forEach(z => {
+              if (z.kind !== 'bend') return;
+              const bx = Number((((z.start + z.end) / 2) - L / 2).toFixed(2));
+              const ang = Number((z.alpha * 180 / Math.PI).toFixed(1));
+              bends.push({ id: nextShapeId++, name: 'Гиб ' + (++bIdx) + ' (' + ang + '°)', visible: true, x1: bx, y1: -W / 2, x2: bx, y2: W / 2, shapeId: sheetId, angle: ang, dir: z.dir >= 0 ? 1 : -1, radius: Number((z.r || state.radius || 1).toFixed(2)) });
             });
-            plates.forEach(p => cmds.push({ type: 'ai_3d_cmd', cmd: 'add_shape', args: { kind: 'plate', name: p.name, w: W, l: p.l, h: t, x: 0, y: p.y, z: Number((p.z - minZ).toFixed(2)), rx: p.rx, ry: 0, rz: 0 } }));
-          } else if (fp.kind === 'plate') {
-            cmds.push({ type: 'ai_3d_cmd', cmd: 'add_shape', args: { kind: 'plate', name: 'Пластина', w: W, l: Math.max(5, Number(fp.flatLength) || 80), h: t, x: 0, y: 0, z: 0 } });
-          } else {
-            cmds.push({ type: 'ai_3d_cmd', cmd: 'add_shape', args: { kind: 'plate', name: 'Заготовка', w: Math.max(5, Number(fp.flatY || W)), l: Math.max(5, Number(fp.flatLength) || 80), h: t, x: 0, y: 0, z: 0 } });
+          } else if (fp.kind === 'linear' && Array.isArray(fp.bends)) {
+            fp.bends.forEach((b, i) => {
+              const bx = Number(((Number(b.pos ?? b.center ?? b.start ?? 0)) - L / 2).toFixed(2));
+              const ang = Number((b.angle ?? 90));
+              bends.push({ id: nextShapeId++, name: 'Гиб ' + (i + 1) + ' (' + ang + '°)', visible: true, x1: bx, y1: -W / 2, x2: bx, y2: W / 2, shapeId: sheetId, angle: ang, dir: (b.dir ?? 1) >= 0 ? 1 : -1, radius: Number((b.radius ?? state.radius ?? 1).toFixed(2)) });
+            });
           }
-          cmds.push({ type: 'ai_3d_cmd', cmd: 'assy_op', op: 'focus' });
           if (typeof window.openRazrabotka3D === 'function') window.openRazrabotka3D();
-          if (typeof window.dispatchAi3dCmd === 'function') cmds.forEach(c => window.dispatchAi3dCmd(c));
-          showToast('Деталь передана в Разработку 3D');
+          const sendFlat = () => {
+            const fr = document.getElementById('dev3d-frame');
+            if (fr && fr.contentWindow) {
+              try { fr.contentWindow.postMessage({ type: 'load_project_scene', shapes, bends, thickness: t, foldPct, mode: '3d' }, '*'); } catch (_) {}
+            }
+          };
+          setTimeout(sendFlat, 80);
+          setTimeout(sendFlat, 350);
+          showToast('Развёртка (' + (bends.length) + ' гиб., ' + Math.max(0, shapes.length - 1) + ' выр.) передана в Разработку 3D');
         });
 
         document.getElementById('zoom-out-3d').addEventListener('click',()=>{cam3d.zoom=Math.max(0.35,cam3d.zoom/1.2);render3DCanvas(computeCurrentProject());});
@@ -8792,10 +8844,11 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
               const sheetUrl=renderCadVerificationSheet(m.cadDraft);
               const cfg={...aiConfig},C=window.TechnoComposer,tOpt=aiTempOpt(cfg.model,0.1);
               verifyCad.disabled=true;verifyCad.textContent='Сверяю…';
+              let verifyShopRules='',verifySkillRules='';try{verifyShopRules=String(localStorage.getItem('tehnolog_ceh_ai_shop_rules_v1')||'').trim();verifySkillRules=String(localStorage.getItem('tehnolog_ceh_ai_skill_step2_v1')||'').trim();}catch(_){}
               const nextDraft=await window.SlesarDrawingCadRuntime.createDraft({
                 state,evidence:null,
                 userText:'Проверь построенный CAD-черновик по оригиналу чертежа.',
-                verificationText:'АВТОПРОВЕРКА CAD: Первое фото — оригинал чертежа. Второе изображение — текущий CAD-черновик (2D-сечение, 2D-развёртка и 3D-вид). НЕ ориентируйся на старые числа — сверь геометрию ЗАНОВО по оригинальному чертежу!\nЧЕК-ЛИСТ СВЕРКИ (проверь визуально по двум картинкам):\n1) Форма профиля: П/U-профиль (dir одинаковые: [1,1] или [-1,-1]) vs Z-профиль (dir разные: [1,-1])?\n2) Порядок полок (Полка 0 → Перемычка 1 → Полка 2) и на какой именно полке находится каждая группа отверстий?\n3) Ширина полосы W (общая сторона ортогональных проекций) НЕ перепутана с длиной полки, габаритом профиля или координатой отверстий?\n4) Все ли группы отверстий (включая □S = mountSquare) присутствуют?\nВерни исправленный JSON (slesar.sheet-section/1).',
+                verificationText:'АВТОПРОВЕРКА CAD: Первое фото — оригинал чертежа. Второе изображение — текущий CAD-черновик (2D-сечение, 2D-развёртка и 3D-вид). НЕ ориентируйся на старые числа — сверь геометрию ЗАНОВО по оригинальному чертежу!\nЧЕК-ЛИСТ СВЕРКИ (проверь визуально по двум картинкам):\n1) Форма профиля: П/U-профиль (dir одинаковые: [1,1] или [-1,-1]) vs Z-профиль (dir разные: [1,-1])?\n2) Порядок полок (Полка 0 → Перемычка 1 → Полка 2) и на какой именно полке находится каждая группа отверстий?\n3) Ширина полосы W (общая сторона ортогональных проекций) НЕ перепутана с длиной полки, габаритом профиля или координатой отверстий?\n4) Все ли группы отверстий (включая □S = mountSquare) присутствуют?\nВерни исправленный JSON (slesar.sheet-section/1).'+(verifyShopRules?'\n\nСТАНДАРТЫ ЦЕХА:\n'+verifyShopRules:'')+(verifySkillRules?'\n\nДОП. ПРАВИЛА ПОЛЬЗОВАТЕЛЯ:\n'+verifySkillRules:''),
                 resolveK:async({material,thickness,radii,angles})=>{
                   const em=material==='unknown'?state.material:material;
                   const k=radii.map(r=>suggestedK(em,thickness,r).k);
@@ -9553,6 +9606,40 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
       try{ localStorage.setItem(RULES_KEY, rulesTa.value); }catch(_){}
     });
   }
+  function bindSkillPrompt(taId, badgeId, copyId, resetId, storeKey, getDefault){
+    var ta = document.getElementById(taId);
+    var bg = document.getElementById(badgeId);
+    var cp = document.getElementById(copyId);
+    var rs = document.getElementById(resetId);
+    if(!ta) return;
+    function sync(){
+      var custom = Boolean(String(ta.value || '').trim());
+      if(bg){ bg.textContent = custom ? '· Свой' : '· Заводской'; bg.style.color = custom ? '#38bdf8' : ''; }
+    }
+    try{ ta.value = localStorage.getItem(storeKey) || ''; }catch(_){}
+    sync();
+    ta.addEventListener('input', function(){
+      try{
+        var v = String(ta.value || '');
+        if(v.trim()) localStorage.setItem(storeKey, v); else localStorage.removeItem(storeKey);
+      }catch(_){}
+      sync();
+    });
+    if(cp) cp.addEventListener('click', function(){
+      var txt = String(ta.value || '').trim() || (typeof getDefault === 'function' ? getDefault() : '');
+      if(!txt){ if(typeof showToast === 'function') showToast('Поле пустое — используются встроенные правила'); return; }
+      if(typeof copyTextToClipboard === 'function') copyTextToClipboard(txt, 'Промпт скопирован');
+      else if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function(){});
+    });
+    if(rs) rs.addEventListener('click', function(){
+      ta.value = '';
+      try{ localStorage.removeItem(storeKey); }catch(_){}
+      sync();
+      if(typeof showToast === 'function') showToast('Сброшено к заводскому промпту');
+    });
+  }
+  bindSkillPrompt('ai-skill-step1','ai-skill-step1-badge','ai-skill-step1-copy','ai-skill-step1-reset','tehnolog_ceh_ai_skill_step1_v1',function(){ return window.TECHNOCEKH_DEFAULT_READ_PROMPT || ''; });
+  bindSkillPrompt('ai-skill-step2','ai-skill-step2-badge','ai-skill-step2-copy','ai-skill-step2-reset','tehnolog_ceh_ai_skill_step2_v1',function(){ return ''; });
   document.addEventListener('click', function(e){
     var u = e.target && e.target.closest && e.target.closest('[data-undo-ai-inline]');
     if(u){

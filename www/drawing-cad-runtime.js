@@ -314,13 +314,13 @@
       const t=tris[i];
       let px,py,pz,x,y,ry,dSum=0;
       px=t.a[0]-bd.cx;py=t.a[1]-bd.cy;pz=t.a[2]-bd.cz;
-      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=-(pz*a-y*b);dSum+=pz*b+y*a;}
+      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=-(y*b+pz*a);dSum+=y*a-pz*b;}
       ax[i]=x;ay[i]=ry;if(!camera){if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;}
       px=t.b[0]-bd.cx;py=t.b[1]-bd.cy;pz=t.b[2]-bd.cz;
-      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=-(pz*a-y*b);dSum+=pz*b+y*a;}
+      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=-(y*b+pz*a);dSum+=y*a-pz*b;}
       bx[i]=x;by[i]=ry;if(!camera){if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;}
       px=t.c[0]-bd.cx;py=t.c[1]-bd.cy;pz=t.c[2]-bd.cz;
-      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=-(pz*a-y*b);dSum+=pz*b+y*a;}
+      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=-(y*b+pz*a);dSum+=y*a-pz*b;}
       cx[i]=x;cy[i]=ry;if(!camera){if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;}
       depth[i]=dSum;
     }
@@ -331,7 +331,7 @@
     const y0=camera?(height/2+(camera.panY||0)):((height-(maxY-minY)*scale)/2-minY*scale);
     const order=new Int32Array(nTri);
     for(let i=0;i<nTri;i++)order[i]=i;
-    if(camera)order.sort((i,j)=>depth[i]-depth[j]);
+    if(camera)order.sort((i,j)=>depth[j]-depth[i]);
     ctx.save();
     ctx.strokeStyle='rgba(206,226,238,.82)';ctx.lineWidth=1;
     const hardMask=g.hardMask;
