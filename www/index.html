@@ -611,7 +611,7 @@
     .zoom-reset-chip{position:absolute;left:8px;bottom:8px;z-index:6;min-height:26px;padding:2px 8px;font-size:11px;font-family:var(--mono);background:rgba(15,23,42,.82);color:#e2e8f0;border:1px solid var(--border);border-radius:999px;cursor:pointer;backdrop-filter:blur(4px)}
     .photo-stage{position:relative;width:100%;height:clamp(260px,46vh,460px);overflow:hidden;border:1px solid var(--border);border-radius:10px;background:#0b1220;touch-action:none;cursor:grab}
     .photo-stage:active{cursor:grabbing}
-    .photo-stage img{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center center;user-select:none;-webkit-user-drag:none;pointer-events:none;border-radius:0;border:none;will-change:transform}
+    .photo-stage img{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform:translate(-50%,-50%);transform-origin:center center;user-select:none;-webkit-user-drag:none;pointer-events:none;border-radius:0;border:none}
     .photo-stage-full{height:72dvh}
     .photo-stage-controls{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:4px}
     .photo-stage-controls .btn{min-height:28px;min-width:28px;padding:0 7px;font-size:12px;background:rgba(15,23,42,.82);backdrop-filter:blur(4px)}
@@ -4593,7 +4593,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         const rot = (x, y, z) => {
           if (isZUp) {
             const rx = x * cyaw - y * syaw, ry = x * syaw + y * cyaw;
-            return { x: rx, y: z * cpitch - ry * spitch, d: z * spitch + ry * cpitch };
+            return { x: rx, y: -(z * cpitch - ry * spitch), d: z * spitch + ry * cpitch };
           }
           const rx = x * cyaw - z * syaw, rz = x * syaw + z * cyaw;
           return { x: rx, y: y * cpitch - rz * spitch, d: y * spitch + rz * cpitch };
@@ -7779,7 +7779,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           } else {
             cmds.push({ type: 'ai_3d_cmd', cmd: 'add_shape', args: { kind: 'plate', name: 'Заготовка', w: Math.max(5, Number(fp.flatY || W)), l: Math.max(5, Number(fp.flatLength) || 80), h: t, x: 0, y: 0, z: 0 } });
           }
-          cmds.push({ type: 'ai_3d_cmd', cmd: 'assy_op', op: 'base' }, { type: 'ai_3d_cmd', cmd: 'assy_op', op: 'focus' });
+          cmds.push({ type: 'ai_3d_cmd', cmd: 'assy_op', op: 'focus' });
           if (typeof window.openRazrabotka3D === 'function') window.openRazrabotka3D();
           if (typeof window.dispatchAi3dCmd === 'function') cmds.forEach(c => window.dispatchAi3dCmd(c));
           showToast('Деталь передана в Разработку 3D');
@@ -8513,6 +8513,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             const ref=await D.storeOriginal(window.indexedDB,data);
             if(state!==target||gen!==photoGeneration)return;
             D.replacePhoto(state,data,ref);renderAll();
+            inlinePhotoZoom.reset();fullPhotoZoom.reset();
             if(persistWorkspace())showToast('Оригинал чертежа сохранён без сжатия');
           }catch(err){showToast(err.message||'Не удалось загрузить чертёж');}
           finally{URL.revokeObjectURL(url);}

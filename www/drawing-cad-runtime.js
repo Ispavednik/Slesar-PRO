@@ -289,6 +289,22 @@
       g={hardMask};
       mesh._drawGraph=g;
     }
+    let bd=mesh._drawBounds;
+    if(!bd){
+      let bminX=Infinity,bmaxX=-Infinity,bminY=Infinity,bmaxY=-Infinity,bminZ=Infinity,bmaxZ=-Infinity;
+      for(let i=0;i<tris.length;i++){
+        const t=tris[i];
+        for(const p of [t.a,t.b,t.c]){
+          if(p[0]<bminX)bminX=p[0];if(p[0]>bmaxX)bmaxX=p[0];
+          if(p[1]<bminY)bminY=p[1];if(p[1]>bmaxY)bmaxY=p[1];
+          if(p[2]<bminZ)bminZ=p[2];if(p[2]>bmaxZ)bmaxZ=p[2];
+        }
+      }
+      const mcx=(bminX+bmaxX)/2,mcy=(bminY+bmaxY)/2,mcz=(bminZ+bmaxZ)/2;
+      const rad=Math.max(1,Math.hypot(bmaxX-bminX,bmaxY-bminY,bmaxZ-bminZ)/2);
+      bd={cx:mcx,cy:mcy,cz:mcz,rad};
+      mesh._drawBounds=bd;
+    }
     const c=camera?Math.cos(camera.yaw):1,s=camera?Math.sin(camera.yaw):0;
     const a=camera?Math.cos(camera.pitch):1,b=camera?Math.sin(camera.pitch):0;
     const nTri=tris.length;
@@ -297,20 +313,22 @@
     for(let i=0;i<nTri;i++){
       const t=tris[i];
       let px,py,pz,x,y,ry,dSum=0;
-      px=t.a[0];py=t.a[1];pz=t.a[2];
-      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=pz*a-y*b;dSum+=pz*b+y*a;}
-      ax[i]=x;ay[i]=ry;if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;
-      px=t.b[0];py=t.b[1];pz=t.b[2];
-      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=pz*a-y*b;dSum+=pz*b+y*a;}
-      bx[i]=x;by[i]=ry;if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;
-      px=t.c[0];py=t.c[1];pz=t.c[2];
-      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=pz*a-y*b;dSum+=pz*b+y*a;}
-      cx[i]=x;cy[i]=ry;if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;
+      px=t.a[0]-bd.cx;py=t.a[1]-bd.cy;pz=t.a[2]-bd.cz;
+      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=-(pz*a-y*b);dSum+=pz*b+y*a;}
+      ax[i]=x;ay[i]=ry;if(!camera){if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;}
+      px=t.b[0]-bd.cx;py=t.b[1]-bd.cy;pz=t.b[2]-bd.cz;
+      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=-(pz*a-y*b);dSum+=pz*b+y*a;}
+      bx[i]=x;by[i]=ry;if(!camera){if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;}
+      px=t.c[0]-bd.cx;py=t.c[1]-bd.cy;pz=t.c[2]-bd.cz;
+      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=-(pz*a-y*b);dSum+=pz*b+y*a;}
+      cx[i]=x;cy[i]=ry;if(!camera){if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;}
       depth[i]=dSum;
     }
-    const scale=Math.min((width-24)/Math.max(1,maxX-minX),(height-24)/Math.max(1,maxY-minY))*(camera?.zoom||1);
-    const x0=(width-(maxX-minX)*scale)/2+(camera?.panX||0)-minX*scale;
-    const y0=(height-(maxY-minY)*scale)/2+(camera?.panY||0)-minY*scale;
+    const scale=camera
+      ?(Math.min(width-28,height-28)/(bd.rad*2))*(camera.zoom||1)
+      :Math.min((width-24)/Math.max(1,maxX-minX),(height-24)/Math.max(1,maxY-minY));
+    const x0=camera?(width/2+(camera.panX||0)):((width-(maxX-minX)*scale)/2-minX*scale);
+    const y0=camera?(height/2+(camera.panY||0)):((height-(maxY-minY)*scale)/2-minY*scale);
     const order=new Int32Array(nTri);
     for(let i=0;i<nTri;i++)order[i]=i;
     if(camera)order.sort((i,j)=>depth[i]-depth[j]);
