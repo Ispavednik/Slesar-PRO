@@ -4615,6 +4615,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         }
         ctx.restore();
       }
+      let foldedMeshCache = null;
       function render3DCanvas(fp) {
         const canvas = document.getElementById('canvas-3d');
         if (!canvas || state.cadMode !== '3d') return;
@@ -4636,7 +4637,11 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
 
         if(fp.kind==='drawing'){
           const runtime=window.SlesarDrawingCadRuntime;
-          runtime.drawFolded(ctx,runtime.buildFoldedMesh(fp.prepared,foldFactors(fp,state.foldPct/100)),cw,ch,cam3d);
+          const pctKey=Number(state.foldPct)||0;
+          if(!foldedMeshCache||foldedMeshCache.prepared!==fp.prepared||foldedMeshCache.pct!==pctKey){
+            foldedMeshCache={prepared:fp.prepared,pct:pctKey,mesh:runtime.buildFoldedMesh(fp.prepared,foldFactors(fp,pctKey/100))};
+          }
+          runtime.drawFolded(ctx,foldedMeshCache.mesh,cw,ch,cam3d);
           drawCam3dTriad(ctx, cw, ch, true);
           return;
         }
@@ -7738,19 +7743,27 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         // 3D multi-touch gestures: 1-finger clamped orbit, 2-finger pinch zoom + pan, wheel zoom, double-tap reset
         const c3d = document.getElementById('canvas-3d');
         const c3dPointers = new Map();
-        let c3dLastPinch = null, c3dLastTap = 0;
+        let c3dLastPinch = null, c3dLastTap = 0, c3dRaf = 0, c3dCachedFp = null;
+        const schedule3DRender = () => {
+          if (c3dRaf) return;
+          c3dRaf = requestAnimationFrame(() => {
+            c3dRaf = 0;
+            render3DCanvas(c3dCachedFp || computeCurrentProject());
+          });
+        };
         const c3dMid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
         const c3dDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
         c3d.addEventListener('pointerdown', function (e) {
           if (state.cadMode !== '3d') return;
           c3d.setPointerCapture(e.pointerId);
           c3dPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          c3dCachedFp = computeCurrentProject();
           if (c3dPointers.size === 1) {
             const now = Date.now();
             if (now - c3dLastTap < 280) {
               cam3d = { yaw: -0.62, pitch: 0.44, zoom: 1, panX: 0, panY: 0 };
               c3dLastTap = 0;
-              render3DCanvas(computeCurrentProject());
+              schedule3DRender();
             } else {
               c3dLastTap = now;
             }
@@ -7769,7 +7782,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             const dx = next.x - prev.x, dy = next.y - prev.y;
             cam3d.yaw += dx * 0.01;
             cam3d.pitch = Math.max(-1.48, Math.min(1.48, cam3d.pitch + dy * 0.01));
-            render3DCanvas(computeCurrentProject());
+            schedule3DRender();
           } else if (c3dPointers.size >= 2) {
             const [a, b] = Array.from(c3dPointers.values());
             const dist = Math.max(10, c3dDist(a, b));
@@ -7781,12 +7794,13 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
               cam3d.panY = (cam3d.panY || 0) + (mid.y - c3dLastPinch.mid.y);
             }
             c3dLastPinch = { dist, mid };
-            render3DCanvas(computeCurrentProject());
+            schedule3DRender();
           }
         });
         const c3dRelease = function (e) {
           c3dPointers.delete(e.pointerId);
           if (c3dPointers.size < 2) c3dLastPinch = null;
+          if (c3dPointers.size === 0) c3dCachedFp = null;
         };
         c3d.addEventListener('pointerup', c3dRelease);
         c3d.addEventListener('pointercancel', c3dRelease);

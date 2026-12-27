@@ -257,53 +257,82 @@
   function drawFolded(ctx,mesh,width,height,camera){
     if(!ctx||!mesh||!Array.isArray(mesh.triangles))fail('Нет 3D-сетки');
     ctx.clearRect(0,0,width,height);
-    const vertices=mesh.triangles.flatMap(t=>[t.a,t.b,t.c]);
-    if(!vertices.length)return {triangles:0};
-    const project=p=>{
-      if(!camera)return {x:p[0]-p[1]*.45,y:p[2]-p[1]*.35,d:0};
-      const c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),a=Math.cos(camera.pitch),b=Math.sin(camera.pitch),x=p[0]*c-p[1]*s,y=p[0]*s+p[1]*c;
-      return {x,y:p[2]*a-y*b,d:p[2]*b+y*a};
-    };
-    const pts=vertices.map(project),minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x)),minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y));
+    const tris=mesh.triangles;
+    if(!tris.length)return {triangles:0};
+    let g=mesh._drawGraph;
+    if(!g){
+      const vKey=v=>Math.round(v[0]*1000)+','+Math.round(v[1]*1000)+','+Math.round(v[2]*1000);
+      const eKey=(u,v)=>{const ku=vKey(u),kv=vKey(v);return ku<kv?ku+'|'+kv:kv+'|'+ku;};
+      const normal=t=>{
+        const ux=t.b[0]-t.a[0],uy=t.b[1]-t.a[1],uz=t.b[2]-t.a[2];
+        const vx=t.c[0]-t.a[0],vy=t.c[1]-t.a[1],vz=t.c[2]-t.a[2];
+        const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1;
+        return [nx/l,ny/l,nz/l];
+      };
+      const edgeMap=new Map(),triInfo=tris.map((t,idx)=>{
+        const n=normal(t),es=[eKey(t.a,t.b),eKey(t.b,t.c),eKey(t.c,t.a)];
+        const item={idx,t,n,es};
+        for(const k of es){let arr=edgeMap.get(k);if(!arr){arr=[];edgeMap.set(k,arr);}arr.push(item);}
+        return item;
+      });
+      const hardMask=new Uint8Array(tris.length);
+      for(let i=0;i<triInfo.length;i++){
+        const item=triInfo[i];let mask=0;
+        for(let j=0;j<3;j++){
+          const adj=edgeMap.get(item.es[j]);
+          if(!adj||adj.length!==2){mask|=1<<j;continue;}
+          const o=adj[0]===item?adj[1]:adj[0];
+          if(o.t.kind!==item.t.kind||Math.abs(o.n[0]*item.n[0]+o.n[1]*item.n[1]+o.n[2]*item.n[2])<0.94)mask|=1<<j;
+        }
+        hardMask[i]=mask;
+      }
+      g={hardMask};
+      mesh._drawGraph=g;
+    }
+    const c=camera?Math.cos(camera.yaw):1,s=camera?Math.sin(camera.yaw):0;
+    const a=camera?Math.cos(camera.pitch):1,b=camera?Math.sin(camera.pitch):0;
+    const nTri=tris.length;
+    const ax=new Float64Array(nTri),ay=new Float64Array(nTri),bx=new Float64Array(nTri),by=new Float64Array(nTri),cx=new Float64Array(nTri),cy=new Float64Array(nTri),depth=new Float64Array(nTri);
+    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+    for(let i=0;i<nTri;i++){
+      const t=tris[i];
+      let px,py,pz,x,y,ry,dSum=0;
+      px=t.a[0];py=t.a[1];pz=t.a[2];
+      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=pz*a-y*b;dSum+=pz*b+y*a;}
+      ax[i]=x;ay[i]=ry;if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;
+      px=t.b[0];py=t.b[1];pz=t.b[2];
+      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=pz*a-y*b;dSum+=pz*b+y*a;}
+      bx[i]=x;by[i]=ry;if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;
+      px=t.c[0];py=t.c[1];pz=t.c[2];
+      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=pz*a-y*b;dSum+=pz*b+y*a;}
+      cx[i]=x;cy[i]=ry;if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;
+      depth[i]=dSum;
+    }
     const scale=Math.min((width-24)/Math.max(1,maxX-minX),(height-24)/Math.max(1,maxY-minY))*(camera?.zoom||1);
-    const x0=(width-(maxX-minX)*scale)/2+(camera?.panX||0),y0=(height-(maxY-minY)*scale)/2+(camera?.panY||0);
-    const vKey=v=>v.map(c=>Math.round(c*1000)).join(',');
-    const eKey=(u,v)=>{const ku=vKey(u),kv=vKey(v);return ku<kv?ku+'|'+kv:kv+'|'+ku;};
-    const normal=t=>{
-      const ux=t.b[0]-t.a[0],uy=t.b[1]-t.a[1],uz=t.b[2]-t.a[2];
-      const vx=t.c[0]-t.a[0],vy=t.c[1]-t.a[1],vz=t.c[2]-t.a[2];
-      const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1;
-      return [nx/l,ny/l,nz/l];
-    };
-    const edgeMap=new Map(),triInfo=mesh.triangles.map(t=>{
-      const n=normal(t),es=[[t.a,t.b],[t.b,t.c],[t.c,t.a]].map(([u,v])=>eKey(u,v));
-      const item={t,n,es};
-      for(const k of es){let arr=edgeMap.get(k);if(!arr){arr=[];edgeMap.set(k,arr);}arr.push(item);}
-      return item;
-    });
-    const isHardEdge=(k,item)=>{
-      const adj=edgeMap.get(k);
-      if(!adj||adj.length!==2)return true;
-      const o=adj[0]===item?adj[1]:adj[0];
-      if(o.t.kind!==item.t.kind)return true;
-      const dot=Math.abs(o.n[0]*item.n[0]+o.n[1]*item.n[1]+o.n[2]*item.n[2]);
-      return dot<0.94;
-    };
+    const x0=(width-(maxX-minX)*scale)/2+(camera?.panX||0)-minX*scale;
+    const y0=(height-(maxY-minY)*scale)/2+(camera?.panY||0)-minY*scale;
+    const order=new Int32Array(nTri);
+    for(let i=0;i<nTri;i++)order[i]=i;
+    if(camera)order.sort((i,j)=>depth[i]-depth[j]);
     ctx.save();
-    const sorted=camera?triInfo.slice().sort((a,b)=>[a.t.a,a.t.b,a.t.c].reduce((n,v)=>n+project(v).d,0)-[b.t.a,b.t.b,b.t.c].reduce((n,v)=>n+project(v).d,0)):triInfo;
-    for(const item of sorted){
-      const tri=item.t,p=[tri.a,tri.b,tri.c].map(v=>{const q=project(v);return {x:x0+(q.x-minX)*scale,y:y0+(q.y-minY)*scale};});
-      const fillCol=tri.kind==='wall'?'rgba(104,133,151,.88)':'rgba(83,151,184,.58)';
-      ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();
-      ctx.fillStyle=fillCol;ctx.strokeStyle=fillCol;ctx.lineWidth=.4;ctx.fill();ctx.stroke();
-      ctx.strokeStyle='rgba(206,226,238,.82)';ctx.lineWidth=1;
-      for(let j=0;j<3;j++){
-        if(!isHardEdge(item.es[j],item))continue;
-        const a=p[j],b=p[(j+1)%3];
-        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    ctx.strokeStyle='rgba(206,226,238,.82)';ctx.lineWidth=1;
+    const hardMask=g.hardMask;
+    for(let k=0;k<nTri;k++){
+      const i=order[k],t=tris[i];
+      const x1=x0+ax[i]*scale,y1=y0+ay[i]*scale,x2=x0+bx[i]*scale,y2=y0+by[i]*scale,x3=x0+cx[i]*scale,y3=y0+cy[i]*scale;
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.closePath();
+      ctx.fillStyle=t.kind==='wall'?'rgba(104,133,151,.88)':'rgba(83,151,184,.58)';
+      ctx.fill();
+      const mask=hardMask[i];
+      if(mask){
+        ctx.beginPath();
+        if(mask&1){ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);}
+        if(mask&2){ctx.moveTo(x2,y2);ctx.lineTo(x3,y3);}
+        if(mask&4){ctx.moveTo(x3,y3);ctx.lineTo(x1,y1);}
+        ctx.stroke();
       }
     }
-    ctx.restore();return {triangles:mesh.triangles.length};
+    ctx.restore();return {triangles:nTri};
   }
   return {createDraft,isFresh,applyDraft,reviseDocument,projectGeometry,syncProject,sectionDimensions,sectionSvg,flatSvg,drawFlat,buildFoldedMesh,drawFolded};
 });

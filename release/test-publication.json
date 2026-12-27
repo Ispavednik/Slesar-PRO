@@ -1,4 +1,4 @@
 {
-  "versionCode": 20170,
-  "notes": "Обновление 2.1.70: исправлена ошибка extractAgentActions is not defined в быстром CAD-патче чата (подключены штатные extractActionsFromText и applyAgentActions) и исключён перехват системного автоисправления конфликтов."
+  "versionCode": 20171,
+  "notes": "Обновление 2.1.71: ускорен 3D-вид — кэшируется 3D-сетка (buildFoldedMesh), карта жёстких рёбер и глубины вершин до сортировки в drawFolded, убраны лишние обводки треугольников и добавлен requestAnimationFrame-троттлинг при вращении пальцем."
 }
