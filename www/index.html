@@ -5741,17 +5741,16 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             };
             const shapeHint=aiShapeHintText(requestState.aiShapeHint);
             const chatItems=items.length?await shrinkChatItems(items):items;
-            const curCadDoc=!chatItems.some(a=>a&&a.kind==='image')&&!clarifyOnly&&!/перечита|заново|с\s+нуля/i.test(q)?CADRuntime.projectGeometry(requestState.sheetCadDocument):null;
+            const curCadDoc=!chatItems.some(a=>a&&a.kind==='image')&&!clarifyOnly&&!continuation&&!/перечита|заново|с\s+нуля|Исправь именно противоречие|Предыдущая ошибка локальной CAD-проверки/i.test(q)?CADRuntime.projectGeometry(requestState.sheetCadDocument):null;
             if(curCadDoc&&/(поменя|измен|исправ|поправ|сделай|поставь|удал|добав|ширин|полк|диаметр|толщин|радиус|отверст|Ø|ø)/i.test(q)){
               const c=curCadDoc.document?.candidate||{},p=curCadDoc.prepared?.plan;
               const patchSys='Ты ИИ-технолог 2.0. У пользователя УЖЕ построена листовая CAD-деталь. Примени ТОЛЬКО запрошенную правку и верни ОДИН ```json``` блок с вызовом инструмента `edit_cad_drawing`.\nФормат: ```json\n{"actions":[{"tool":"edit_cad_drawing","args":{"straights":[136,142,125],"width":56}}]}\n```\nДоступные поля в args (передавай только те, что меняются): `straights` (массив длин прямых зон), `width` (ширина полосы), `thickness`, `k`, `bends` (`[{radius,angle,dir}]`), `holes` (полный массив `blank.holes`).';
               const patchUser='Запрос пользователя: '+q+'\nТекущая модель: '+JSON.stringify({thickness:p?.t??c.thickness,width:curCadDoc.prepared?.blank?.width,straights:c.straights,bends:c.bends,holes:(c.blank?.holes||[]).slice(0,64)});
               const patchRaw=await callCadTextOnly({system:patchSys,user:patchUser});
-              const patchParsed=extractAgentActions(patchRaw);
-              if(patchParsed.actions?.some(a=>a.tool==='edit_cad_drawing')){
-                const out=runAgentActions(patchParsed.actions);
-                if(state===requestState){renderAll();persistWorkspace();}
-                state.aiMessages[pendingIdx]={role:'assistant',text:patchParsed.cleanText||'Параметры CAD-чертежа обновлены по вашему запросу.',actions:patchParsed.actions,executionStatus:'Правка применена'};
+              const patchActs=extractActionsFromText(patchRaw);
+              if(Array.isArray(patchActs)&&patchActs.some(a=>a?.tool==='edit_cad_drawing')){
+                const r=applyAgentActions(patchActs,false,requestSnapshot);
+                state.aiMessages[pendingIdx]={role:'assistant',text:'Параметры CAD-чертежа обновлены по вашему запросу.',actions:null,results:r?.results,executionStatus:r?agentOutcome(r):'Правка применена'};
                 renderAiMessages();
                 return true;
               }
