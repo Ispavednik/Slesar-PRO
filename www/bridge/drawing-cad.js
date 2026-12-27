@@ -12,6 +12,17 @@ const text=(v,max=300)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const fail=msg=>{throw Error(msg);};
 const validHash=s=>typeof s==='string'&&HASH.test(s);
 const strings=v=>Array.isArray(v)&&v.length<=40&&v.every(s=>text(s));
+const normalizeNotes=v=>{
+  if(v===undefined)return [];
+  if(v===null)return null;
+  const list=Array.isArray(v)?v:(typeof v==='string'?[v]:null);
+  if(!list)return v;
+  return list.map(x=>{
+    if(typeof x==='string')return x.trim();
+    if(obj(x))return String(x.reason||x.message||x.description||x.field||JSON.stringify(x)).trim();
+    return x==null?'':String(x).trim();
+  }).filter(Boolean).map(s=>s.slice(0,300)).slice(0,40);
+};
 const eq=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
 function equivalentTurns(a,b){
   if(a.length!==b.length)return false;
@@ -515,7 +526,7 @@ function sectionCandidate(section,hash,defaults={}){
   const absent=required.filter(k=>!Object.hasOwn(section,k));
   const extra=Object.keys(section).filter(k=>!required.includes(k)&&!optional.includes(k));
   if(absent.length||extra.length)inputError('Структура section: '+(absent.length?'отсутствуют ключи: '+absent.join(', ')+'. ':'')+(extra.length?'лишние ключи: '+extra.map(k=>k.slice(0,80)).slice(0,20).join(', ')+'.':''));
-  section={...section,missing:Object.hasOwn(section,'missing')?section.missing:[],unsupported:Object.hasOwn(section,'unsupported')?section.unsupported:[]};
+  section={...section,missing:normalizeNotes(Object.hasOwn(section,'missing')?section.missing:[]),unsupported:normalizeNotes(Object.hasOwn(section,'unsupported')?section.unsupported:[])};
   const problems=[];
   if(section.schema!=='slesar.sheet-section/1')problems.push('schema: ожидается slesar.sheet-section/1');
   if(section.photoSha256!==hash)problems.push('photoSha256: не соответствует оригиналу');
