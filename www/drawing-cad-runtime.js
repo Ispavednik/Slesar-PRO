@@ -223,9 +223,9 @@
     for(const z of p.zones.filter(z=>z.kind==='bend')){
       const a=at((z.start+z.end)/2),b=at(z.start),c=at(z.end),m=mid(b,c),d=[a[0]-m[0],a[1]-m[1]],l=Math.hypot(...d);
       const v=l>1e-8?d.map(x=>x/l):[0,-1];
-      parts.push('<circle cx="'+n(a[0])+'" cy="'+n(a[1])+'" r="3" fill="#fbbf24"/>');
-      const q=plus(a,v,10);
-      parts.push('<text data-section-bend="'+z.i+'" x="'+n(q[0])+'" y="'+n(q[1])+'" text-anchor="middle" fill="#fbbf24" font-size="12">'+(z.i+1)+'</text>');
+      parts.push('<circle cx="'+n(a[0])+'" cy="'+n(a[1])+'" r="4" fill="#fbbf24" data-section-bend-dot="'+z.i+'" style="cursor:pointer"/>');
+      const q=plus(a,v,13);
+      parts.push('<text data-section-bend="'+z.i+'" x="'+n(q[0])+'" y="'+n(q[1])+'" text-anchor="middle" fill="#fbbf24" font-size="12" style="cursor:pointer">'+(z.i+1)+(z.dir>=0?'↻':'↺')+'</text>');
     }
     parts.push('<text x="260" y="338" text-anchor="middle" fill="#cbd5e1" font-size="13">Сечение '+n(w)+' × '+n(h)+' мм · t='+p.t+' мм</text><text x="260" y="353" text-anchor="middle" fill="#94a3b8" font-size="12">'+(mode==='inner'?'Внутренние':'Наружные')+' размеры полок</text></svg>');
     return parts.join('');
@@ -320,9 +320,12 @@
     for(let k=0;k<nTri;k++){
       const i=order[k],t=tris[i];
       const x1=x0+ax[i]*scale,y1=y0+ay[i]*scale,x2=x0+bx[i]*scale,y2=y0+by[i]*scale,x3=x0+cx[i]*scale,y3=y0+cy[i]*scale;
-      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.closePath();
-      ctx.fillStyle=t.kind==='wall'?'rgba(104,133,151,.88)':'rgba(83,151,184,.58)';
-      ctx.fill();
+      const area2=Math.abs((x2-x1)*(y3-y1)-(y2-y1)*(x3-x1));
+      if(area2>0.35){
+        ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.closePath();
+        ctx.fillStyle=t.kind==='wall'?'rgba(104,133,151,.88)':'rgba(83,151,184,.58)';
+        ctx.fill();
+      }
       const mask=hardMask[i];
       if(mask){
         ctx.beginPath();

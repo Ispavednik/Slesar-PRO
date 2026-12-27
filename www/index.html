@@ -940,6 +940,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
               <select class="input-plain" id="flat-mark-edge" style="width:auto;flex:1;">
                 <option value="left">Слева</option><option value="right">Справа</option>
               </select>
+              <button type="button" class="btn" id="drawing-add-hole-btn" hidden style="min-height:32px;padding:0 10px;font-size:12px" title="Добавить отверстие на развёртку">+ Отв.</button>
             </div>
             <div id="flat-preview" style="padding:8px 10px 4px;"></div>
             <div id="flat-mark-values" style="padding:0 10px 8px;"></div><div id="plate-export-wrap" hidden style="padding:0 10px 8px"><button type="button" class="btn" id="plate-export-dxf">DXF · развёртка</button><button type="button" class="btn" id="plate-export-techcard" style="margin-left:6px">🖨 Техкарта</button><div class="muted" style="font-size:11px">1:1, мм, рез и гибы отдельными слоями. Без компенсации реза; проверить перед производством.</div><div id="cad-tech-meta" class="muted" style="font-size:11px;margin-top:4px"></div></div>
@@ -5608,13 +5609,28 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           else label((i+1)+'. '+(face===undefined?'гиб':letter(face)+'('+face+')')+' '+size,600+Math.floor(i/16)*148,435+(i%16)*15,10);
         });
         label('Пунктир — оси гибов; номера — вырезы; мм',600,418,14);
+        try{
+          const iso=document.createElement('canvas');
+          if(iso&&iso!==canvas){
+            iso.width=260;iso.height=175;
+            const ic=iso.getContext('2d');
+            if(ic&&typeof RT.buildFoldedMesh==='function'&&typeof RT.drawFolded==='function'){
+              RT.drawFolded(ic,RT.buildFoldedMesh(cadDraft.prepared,bends.map(()=>1)),260,175,{yaw:-0.65,pitch:0.45,zoom:1,panX:0,panY:0});
+              c.fillStyle='#0f172a';c.fillRect(300,492,260,175);
+              c.drawImage(iso,300,492);
+              c.strokeStyle='#607d99';c.lineWidth=1;c.strokeRect(300,492,260,175);
+              label('3D-вид черновика',308,510,13,'#e2e8f0');
+            }
+          }
+        }catch(_){}
         return canvas.toDataURL('image/png');
       }
-      function preferCadRepair(before,after){
+      function preferCadRepair(before,after,manualVerify=false){
         // Conflicts are hard blockers. Never exchange a usable draft for one
         // with new blockers just because it has fewer warnings.
         const count=d=>(d.conflicts||[]).length,issues=d=>(d.qualityFlags||[]).length+(d.missing||[]).length+(d.unsupported||[]).length;
         if(count(after)!==count(before))return count(after)<count(before);
+        if(manualVerify)return true;
         if(before.needsVerification&&!after.needsVerification)return true;
         if(!before.needsVerification&&after.needsVerification)return false;
         return issues(after)<issues(before);
@@ -5769,7 +5785,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
               const extraCount=chatItems.filter(a=>a&&a.kind==='image').length;
               run.stage=(forClarify?'Уточнение чертежа':'Шаг 1/2: читаю чертёж')+' ('+cfg.model+(origKb?' · '+(origKb>=1024?(origKb/1024).toFixed(1)+' МБ':origKb+' КБ'):'')+(extraCount?' · фрагментов '+extraCount:'')+')';
               if(state===requestState)journalAgent('CAD шаг 1/2 (свободное чтение фото, без JSON): '+cfg.model+(origKb?' · оригинал '+origKb+' КБ':' · по памяти + фрагменты '+extraCount));
-              const readPrompt='Прочитай этот чертёж (технический) по-русски. Не пиши JSON.\nПЕРВОЙ СТРОКОЙ строго выведи классификацию детали (ровно одно слово из списка):\nКЛАСС: ЛИСТ_ГИБКА | ЛИСТ_ПЛАСТИНА | ЛИСТ_КОРОБ | ЛИСТ_ОБЕЧАЙКА | ЛИСТ_КОНУС | СБОРКА_3D\n(ЛИСТ_ГИБКА — полоса/кронштейн с прямыми гибами или лист с завивкой/завальцовкой кромки; ЛИСТ_ПЛАСТИНА — плоский лист/развёртка с вырезами и выступами без гибов; ЛИСТ_КОРОБ — короб с бортами по периметру; ЛИСТ_ОБЕЧАЙКА — цилиндр/дуга из листа; ЛИСТ_КОНУС — конус; СБОРКА_3D — сварной каркас, рама, прутки, точёный вал, фланец, корпус или многодетальный узел).\n\nАЛГОРИТМ ЧТЕНИЯ (пройди строго по 4 зонам, не пропускай мелкие выноски):\n1) ОРИЕНТАЦИЯ И ШТАМП: если лист повёрнут на 90°/180°, мысленно выровняй его по тексту штампа и ТТ. Считай номер, материал и масштаб.\n2) ТТ И ВЫНОСКИ НА ПОЛЯХ: обязательно проверь линии-выноски — в ЕСКД толщина плоской детали часто пишется как «s1,5», «s2», «S3» на полке-выноске (или «1*» у стенки на согнутом виде)! Зафиксируй Ra, неуказанные радиусы R и примечания про звёздочку «*» (размеры для справок).\n3) КАРТА ВИДОВ: определи, где какой вид. Если между видами стоит знак развёртки «○→», один вид — плоская развёртка, соседний — готовая деталь после гибки/завивки; не смешивай и не складывай их размеры. ВАЖНО: если вид обозначен буквой («А», «Б», «Вид А») и знака «○→» НЕТ — это проекция ОДНОЙ полки/стенки, а не вся развёртка! Явно привяжи каждый вид к своей грани (Полка 0, Перемычка 1, Полка 2) и сверь общую ширину полосы W по всем видам (например, 56 на одном виде и 24+32=56 на другом — значит W=56 мм, НЕ путай её с длиной полки!).\n4) ДЕРЕВО ПРИЗНАКОВ И ПОЛЯРНОСТЬ:\n   - Заготовка: толщина t (из s... или ТТ), единая поперечная ширина полосы W вдоль линии гиба (берётся с вида, где задана ширина полки; НЕ путай W с длиной полки или габаритом профиля!).\n   - Операции: для ЛИСТ_ГИБКА — ОБЯЗАТЕЛЬНО перечисли по порядку все полки (Полка 0, Полка 1, Полка 2…), для КАЖДОЙ полки укажи её длину вдоль сечения (если на одной из полок размер не проставлен — дай визуальную оценку относительно соседней полки) и какие отверстия лежат именно на ней; укажи число гибов, угол и направление КАЖДОГО гиба (+1/-1 при обходе по контуру) и их базу (наруж./внутр./касат.). Если на конце круглая завивка/завальцовка кромки (петля Øвнутр) — опиши прямую часть до петли, Øвнутр, Øнаруж = Øвнутр + 2·t, и укажи, что для гибки это 3 последовательных гиба по 90° в одном направлении с R = Øвнутр/2! Для СБОРКА_3D / дуг — все элементы, диаметры, углы дуг и высоты.\n   - Привязка сторон (ЛЕВО / ПРАВО / ВЕРХ / НИЗ): всегда чётко указывай, у какой кромки находятся выступы/уши (например, «у левой кромки u=0»), а у какой — гибы/завивка («на противоположной правой кромке»), не называй смещённый выступ центральным!\n   - Контурные уступы и выступы (уши): ширина × глубина и привязка от базовой кромки.\n   - Полярность круглых элементов и □S: чётко различай сквозное отверстие vs петлю/завиток vs стержень/ось. Если рядом с круглым отверстием ØD и выноской «4 отв. Ød» / «16 отв. Ød» стоит размер □S (например, □17, □22, □30) — это МЕЖЦЕНТРОВОЙ КВАДРАТ крепления 4 мелких отверстий по углам вокруг ØD (для mountSquare), а НЕ квадратный вырез! Укажи, к какой полке/грани относится каждая группа отверстий.\n   - ПРАВИЛО РАЗМЕРОВ ЕСКД: проверяй, от какой линии идут выносные линии! Параллельные размеры от одной общей базы (например, 400 и 900) НЕ складывай.\nЯвно отделяй «ТОЧНО ПРОЧИТАНО» от «ОЦЕНИВАЮ ПРИМЕРНО».'
+              const readPrompt='Прочитай этот чертёж (технический) по-русски. Не пиши JSON.\nПЕРВОЙ СТРОКОЙ строго выведи классификацию детали (ровно одно слово из списка):\nКЛАСС: ЛИСТ_ГИБКА | ЛИСТ_ПЛАСТИНА | ЛИСТ_КОРОБ | ЛИСТ_ОБЕЧАЙКА | ЛИСТ_КОНУС | СБОРКА_3D\n(ЛИСТ_ГИБКА — полоса/кронштейн с прямыми гибами или лист с завивкой/завальцовкой кромки; ЛИСТ_ПЛАСТИНА — плоский лист/развёртка с вырезами и выступами без гибов; ЛИСТ_КОРОБ — короб с бортами по периметру; ЛИСТ_ОБЕЧАЙКА — цилиндр/дуга из листа; ЛИСТ_КОНУС — конус; СБОРКА_3D — сварной каркас, рама, прутки, точёный вал, фланец, корпус или многодетальный узел).\n\nАЛГОРИТМ ЧТЕНИЯ (пройди строго по 4 зонам, не пропускай мелкие выноски):\n1) ОРИЕНТАЦИЯ И ШТАМП: если лист повёрнут на 90°/180°, мысленно выровняй его по тексту штампа и ТТ. Считай номер, материал и масштаб.\n2) ТТ И ВЫНОСКИ НА ПОЛЯХ: обязательно проверь линии-выноски — в ЕСКД толщина плоской детали часто пишется как «s1,5», «s2», «S3» на полке-выноске (или «1*» у стенки на согнутом виде)! Зафиксируй Ra, неуказанные радиусы R и примечания про звёздочку «*» (размеры для справок).\n3) КАРТА ВИДОВ (ПРАВИЛО «ОТ ВИДА ПРОФИЛЯ»): сначала найди ЕДИНСТВЕННЫЙ вид, где видна толщина листа (например, «1*») и радиусы гибов («R1») — это главный вид профиля. ВСЕ длины полок (Полка 0, Перемычка 1, Полка 2…) и форму профиля считывай СТРОГО с него! Общая сторона, одинаковая на ортогональных видах полок (например, 56 или 24+32=56), — это единая ширина полосы W (перпендикулярно виду профиля), НЕ путай её с длиной полки или габаритом 142*! Если между видами стоит знак развёртки «○→», один вид — плоская развёртка, соседний — готовая деталь; если вид обозначен буквой («А», «Б», «Вид А») и знака «○→» НЕТ — это проекция ОДНОЙ полки/стенки, а не вся развёртка.\n4) ДЕРЕВО ПРИЗНАКОВ И ПОЛЯРНОСТЬ:\n   - Заготовка: толщина t (из s... или ТТ), единая поперечная ширина полосы W вдоль линии гиба (НЕ путай W с длиной полки!).\n   - Операции и ЗНАКИ ГИБОВ: для ЛИСТ_ГИБКА перечисли по порядку все полки (Полка 0, Полка 1, Полка 2…), для КАЖДОЙ полки укажи её длину вдоль сечения (если размер не проставлен — дай визуальную оценку относительно соседней полки) и какие отверстия лежат именно на ней. ЗНАКИ ГИБОВ при обходе профиля: П/U-профиль (обе полки в одну сторону) = ОДИНАКОВЫЕ (+1, +1 или −1, −1); Z-профиль (в разные стороны) = РАЗНЫЕ (+1, −1); шляпа/омега = (+1, −1, −1, +1)! Если на конце круглая завивка/завальцовка кромки (петля Øвнутр) — опиши прямую часть до петли, Øвнутр, Øнаруж = Øвнутр + 2·t, и укажи, что для гибки это 3 последовательных гиба по 90° в одном направлении с R = Øвнутр/2! Для СБОРКА_3D / дуг — все элементы, диаметры, углы дуг и высоты.\n   - Привязка сторон (ЛЕВО / ПРАВО / ВЕРХ / НИЗ): всегда чётко указывай, у какой кромки находятся выступы/уши (например, «у левой кромки u=0»), а у какой — гибы/завивка («на противоположной правой кромке»), не называй смещённый выступ центральным!\n   - Контурные уступы и выступы (уши): ширина × глубина и привязка от базовой кромки.\n   - Полярность круглых элементов и □S: чётко различай сквозное отверстие vs петлю/завиток vs стержень/ось. Если рядом с круглым отверстием ØD и выноской «4 отв. Ød» / «16 отв. Ød» стоит размер □S (например, □17, □22, □30) — это МЕЖЦЕНТРОВОЙ КВАДРАТ крепления 4 мелких отверстий по углам вокруг ØD (для mountSquare), а НЕ квадратный вырез! Укажи, к какой полке/грани относится каждая группа отверстий.\n   - ПРАВИЛО РАЗМЕРОВ ЕСКД: проверяй, от какой линии идут выносные линии! Параллельные размеры от одной общей базы (например, 400 и 900) НЕ складывай.\nЯвно отделяй «ТОЧНО ПРОЧИТАНО» от «ОЦЕНИВАЮ ПРИМЕРНО».'
                 +(shapeHint?'\n\n'+shapeHint:'')
                 +shopRulesNote
                 +(retryContext?'\n\nВНИМАНИЕ — ПОВТОРНОЕ ЧТЕНИЕ ПОСЛЕ ОШИБКИ (перепроверь по картинке):\n'+retryContext.slice(0,1200):'')
@@ -6936,6 +6952,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         }
         const spatialBadge=document.getElementById('spatial-preview-status');spatialBadge.hidden=!(trajectoryResult?.spatial&&trajectoryResult.signature===collisionSignature(fp));spatialBadge.textContent=spatialBadge.hidden?'':trajectoryText(trajectoryResult);spatialBadge.style.color=trajectoryResult?.hit?'#f87171':'#fbbf24';document.getElementById('cad-step-footer').hidden=state.cadMode!=='3d'||spatialBadge.hidden;
         document.getElementById('flat-mark-controls').style.display=drawingMode||fp.kind==='linear'||fp.kind==='box'||fp.kind==='panel'||fp.kind==='empty'?'flex':'none';
+        const addHoleBtn=document.getElementById('drawing-add-hole-btn');if(addHoleBtn)addHoleBtn.hidden=!drawingMode;
         document.getElementById('flat-mark-mode').value=state.flatMarkMode;
         const baseSelect=document.getElementById('flat-mark-edge');if(baseSelect.options?.length===2){baseSelect.options[0].textContent=fp.kind==='box'?'Слева сверху':'Слева';baseSelect.options[1].textContent=fp.kind==='box'?'Справа снизу':'Справа';}baseSelect.value=state.flatMarkEdge;document.getElementById('flat-mark-edge').disabled=fp.kind==='panel';
         document.getElementById('flat-preview').innerHTML = renderFlatSvg(fp);
@@ -7424,6 +7441,31 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           }
           try{RT.syncProject(state,RT.reviseDocument({document:doc,edits:{holes}}));renderAll();persistWorkspace();showToast('Развёртка обновлена');}
           catch(err){showToast(err?.message||'Не удалось обновить вырез');}
+        });
+        document.getElementById('drawing-add-hole-btn')?.addEventListener('click',()=>{
+          const RT=window.SlesarDrawingCadRuntime,doc=state.sheetCadDocument;
+          if(!RT||!doc?.candidate?.blank)return;
+          const proj=RT.projectGeometry(doc),b=proj?.prepared?.blank;
+          const defU=b?(b.length/2).toFixed(1).replace('.',','):'20';
+          const defV=b?(b.width/2).toFixed(1).replace('.',','):'20';
+          const ans=prompt('Новое отверстие — введите: Ø, u, v (мм)','6,5, '+defU+', '+defV);
+          if(ans===null)return;
+          const parts=ans.trim().split(/[\s,;]+/).map(s=>Number(s.replace(',','.')));
+          if(!(Number.isFinite(parts[0])&&parts[0]>0&&Number.isFinite(parts[1])&&Number.isFinite(parts[2]))){showToast('Нужны положительные Ø, u, v (мм)');return;}
+          const holes=(doc.candidate.blank.holes||[]).slice();
+          holes.push({kind:'circle',u:parts[1],v:parts[2],diameter:parts[0]});
+          try{RT.syncProject(state,RT.reviseDocument({document:doc,edits:{holes}}));renderAll();persistWorkspace();showToast('Отверстие Ø'+parts[0]+' добавлено');}
+          catch(err){showToast(err?.message||'Не удалось добавить отверстие');}
+        });
+        document.getElementById('section-preview')?.addEventListener('click',e=>{
+          const el=e.target.closest?.('[data-section-bend],[data-section-bend-dot]');if(!el)return;
+          const idx=Number(el.getAttribute('data-section-bend')??el.getAttribute('data-section-bend-dot'));
+          const RT=window.SlesarDrawingCadRuntime,doc=state.sheetCadDocument;
+          if(!RT||!doc?.candidate?.bends?.[idx])return;
+          e.stopPropagation();
+          const bends=doc.candidate.bends.map((b,i)=>i===idx?{...b,dir:(b.dir>=0?-1:1)}:b);
+          try{RT.syncProject(state,RT.reviseDocument({document:doc,edits:{bends}}));renderAll();persistWorkspace();showToast('Направление гиба '+(idx+1)+' изменено');}
+          catch(err){showToast(err?.message||'Не удалось изменить направление гиба');}
         });
 
         // Touch/pointer pan + 2-finger pinch zoom helper for images (#photo-inline-stage, #photo-full-stage)
@@ -8715,10 +8757,14 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
               const sheetUrl=renderCadVerificationSheet(m.cadDraft);
               const cfg={...aiConfig},C=window.TechnoComposer,tOpt=aiTempOpt(cfg.model,0.1);
               verifyCad.disabled=true;verifyCad.textContent='Сверяю…';
+              const curP=m.cadDraft.prepared?.plan,curB=m.cadDraft.prepared?.blank;
+              const curBends=(curP?.zones||[]).filter(z=>z.kind==='bend').map(z=>({r:Number(z.r.toFixed(2)),angle:Number((z.alpha*180/Math.PI).toFixed(1)),dir:z.dir}));
+              const curStraights=(curP?.zones||[]).filter(z=>z.kind==='straight').map(z=>Number((z.end-z.start).toFixed(2)));
+              const curInfo=JSON.stringify({thickness:curP?.t,width:curB?.width?Number(curB.width.toFixed(2)):null,straights:curStraights,bends:curBends,holes:(curB?.holes||[]).length});
               const nextDraft=await window.SlesarDrawingCadRuntime.createDraft({
                 state,evidence:null,
                 userText:'Проверь построенный CAD-черновик по оригиналу чертежа.',
-                verificationText:'АВТОПРОВЕРКА CAD: Первое фото — оригинал чертежа. Второе изображение — сгенерированный CAD-черновик (схема сечения и развёртки с буквами граней и номерами вырезов). Сравни их визуально. Если есть ошибки в направлениях гибов, размерах полок, ширине или отверстиях — верни исправленный JSON; если всё верно — верни корректный JSON.',
+                verificationText:'АВТОПРОВЕРКА CAD: Первое фото — оригинал чертежа. Второе изображение — текущий CAD-черновик (2D-сечение, 2D-развёртка и 3D-вид). ТЕКУЩИЕ ПАРАМЕТРЫ ЧЕРНОВИКА: '+curInfo+'\nЧЕК-ЛИСТ СВЕРКИ (проверь визуально по двум картинкам):\n1) Форма профиля: П/U-профиль (dir одинаковые: [1,1] или [-1,-1]) vs Z-профиль (dir разные: [1,-1])?\n2) Ширина полосы W (вдоль линий гиба) НЕ перепутана с длиной полки или габаритом профиля?\n3) Все ли группы отверстий (включая □S = mountSquare) находятся на правильных полках и в правильных пропорциях?\nЕсли есть ЛЮБАЯ ошибка — верни исправленный JSON (slesar.sheet-section/1). Если всё верно — верни корректный JSON.',
                 resolveK:async({material,thickness,radii,angles})=>{
                   const em=material==='unknown'?state.material:material;
                   const k=radii.map(r=>suggestedK(em,thickness,r).k);
@@ -8738,12 +8784,12 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
                   return cfg.provider==='gemini'?geminiReplyText(data):data.choices?.[0]?.message?.content;
                 }
               });
-              if(preferCadRepair(m.cadDraft,nextDraft)){
+              if(preferCadRepair(m.cadDraft,nextDraft,true)){
                 m.cadDraft=nextDraft;
                 m.text='Сверка с оригиналом: черновик уточнён и обновлён. Проверьте геометрию перед применением.';
                 showToast('CAD-черновик уточнён по оригиналу');
               }else{
-                showToast('Сверка завершена: исходный черновик точнее');
+                showToast('Сверка завершена: исходный черновик точнее (меньше конфликтов)');
               }
               renderAiMessages();
             }catch(err){showToast(err.message||'Не удалось сверить чертёж');renderAiMessages();}
