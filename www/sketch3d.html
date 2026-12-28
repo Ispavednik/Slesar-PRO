@@ -2087,31 +2087,31 @@ function render2D(){
     if(selSub){
       var scx = selSub.x, scy = selSub.y;
       if(selSub.kind === 'rect'){ scx = selSub.x + selSub.w / 2; scy = selSub.y + selSub.h / 2; }
-      else if(selSub.kind === 'poly' && Array.isArray(selSub.pts) && selSub.pts.length){
-        scx = selSub.pts.reduce(function(a, p){ return a + p.x; }, 0) / selSub.pts.length;
-        scy = selSub.pts.reduce(function(a, p){ return a + p.y; }, 0) / selSub.pts.length;
+      else if(selSub.kind === 'poly' && Array.isArray(selSub.points) && selSub.points.length){
+        scx = selSub.points.reduce(function(a, p){ return a + p.x; }, 0) / selSub.points.length;
+        scy = selSub.points.reduce(function(a, p){ return a + p.y; }, 0) / selSub.points.length;
       }
       var addHosts = state.shapes.filter(function(q){ return q.visible && q.op === 'add'; });
       var hostAdd = (selSub.groupId ? addHosts.find(function(q){ return q.groupId === selSub.groupId; }) : null)
-        || addHosts.find(function(q){ var b = shapeBounds(q); return b && scx >= b.minX - 1 && scx <= b.maxX + 1 && scy >= b.minY - 1 && scy <= b.maxY + 1; })
+        || addHosts.find(function(q){ var b = shapeBounds(q); return b && scx >= b.x0 - 1 && scx <= b.x1 + 1 && scy >= b.y0 - 1 && scy <= b.y1 + 1; })
         || addHosts[0];
       var hbb = hostAdd ? shapeBounds(hostAdd) : null;
-      if(hbb && scx >= hbb.minX - 40 && scx <= hbb.maxX + 40 && scy >= hbb.minY - 40 && scy <= hbb.maxY + 40){
-        var dL = scx - hbb.minX, dR = hbb.maxX - scx, dT = scy - hbb.minY, dB = hbb.maxY - scy;
+      if(hbb && scx >= hbb.x0 - 40 && scx <= hbb.x1 + 40 && scy >= hbb.y0 - 40 && scy <= hbb.y1 + 40){
+        var dL = scx - hbb.x0, dR = hbb.x1 - scx, dT = scy - hbb.y0, dB = hbb.y1 - scy;
         ctx.save();
         ctx.strokeStyle = 'rgba(251,191,36,.45)';
         ctx.lineWidth = 1 / sc;
         ctx.setLineDash([3 / sc, 3 / sc]);
         ctx.beginPath();
-        ctx.moveTo(scx, hbb.minY); ctx.lineTo(scx, hbb.maxY);
-        ctx.moveTo(hbb.minX, scy); ctx.lineTo(hbb.maxX, scy);
+        ctx.moveTo(scx, hbb.y0); ctx.lineTo(scx, hbb.y1);
+        ctx.moveTo(hbb.x0, scy); ctx.lineTo(hbb.x1, scy);
         ctx.stroke();
         ctx.restore();
         var hc = '#fbbf24', hbg = 'rgba(15,23,42,.92)';
-        if(dL >= 0) drawDimSegment2D(hbb.minX, scy, scx, scy, fmt(dL), hc, hbg);
-        if(dR >= 0) drawDimSegment2D(scx, scy, hbb.maxX, scy, fmt(dR), hc, hbg);
-        if(dT >= 0) drawDimSegment2D(scx, hbb.minY, scx, scy, fmt(dT), hc, hbg);
-        if(dB >= 0) drawDimSegment2D(scx, scy, scx, hbb.maxY, fmt(dB), hc, hbg);
+        if(dL >= 0) drawDimSegment2D(hbb.x0, scy, scx, scy, fmt(dL), hc, hbg);
+        if(dR >= 0) drawDimSegment2D(scx, scy, hbb.x1, scy, fmt(dR), hc, hbg);
+        if(dT >= 0) drawDimSegment2D(scx, hbb.y0, scx, scy, fmt(dT), hc, hbg);
+        if(dB >= 0) drawDimSegment2D(scx, scy, scx, hbb.y1, fmt(dB), hc, hbg);
       }
     }
   }
