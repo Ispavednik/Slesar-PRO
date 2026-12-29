@@ -374,6 +374,220 @@
     table.data-table th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; background: var(--bg-input); }
     table.data-table tr:hover td { background: rgba(56,189,248,.06); }
 
+    /* Compact Tolerances, Threads & Extrusion (.sc-* matched to slesar-calc-v2) */
+    .sc-card { overflow: visible; }
+    .sc-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
+    }
+    .sc-head-title { font-size: 15px; font-weight: 800; color: var(--text); }
+    .sc-head-meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .sc-body { display: grid; gap: 9px; padding: 10px 12px 12px; }
+
+    /* Hero Ø25 H7/g6 */
+    .sc-hero-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sc-hero-nom { display: flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+    .sc-hero-frac { display: inline-flex; flex-direction: column; line-height: 1.05; font-size: 12.5px; font-weight: 700; padding-left: 2px; }
+    .sc-hero-frac .h-top { color: var(--cyan-hi); border-bottom: 1.5px solid var(--border); padding-bottom: 1px; }
+    .sc-hero-frac .h-bot { color: var(--amber); padding-top: 1px; }
+    .sc-fit-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid; white-space: nowrap;
+    }
+    .sc-fit-pill.clear { color: #34d399; border-color: rgba(16,185,129,.45); background: rgba(16,185,129,.12); }
+    .sc-fit-pill.trans { color: #fbbf24; border-color: rgba(245,158,11,.45); background: rgba(245,158,11,.12); }
+    .sc-fit-pill.inter { color: #f87171; border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.12); }
+    html[data-theme="light"] .sc-fit-pill.clear { color: #047857; background: rgba(16,185,129,.10); }
+    html[data-theme="light"] .sc-fit-pill.trans { color: #b45309; background: rgba(245,158,11,.11); }
+    html[data-theme="light"] .sc-fit-pill.inter { color: #b91c1c; background: rgba(239,68,68,.10); }
+
+    /* 4 Presets in 1 row */
+    .sc-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .sc-preset {
+      background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 5px 3px; font-size: 11px; font-weight: 700; text-align: center; line-height: 1.2;
+    }
+    .sc-chip-sub { display: block; font-size: 9.5px; color: var(--muted); font-weight: 500; margin-top: 1px; font-family: var(--mono); }
+    .sc-preset.active { background: rgba(16,185,129,.14); border-color: rgba(16,185,129,.55); color: #34d399; }
+    html[data-theme="light"] .sc-preset.active { color: #047857; background: rgba(16,185,129,.12); }
+
+    /* Clean 3-col input boxes (no stepper clutter) */
+    .sc-inp-3 { display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: 7px; }
+    .sc-field {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 9px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    }
+    .sc-field.hole { border-color: rgba(56,189,248,.45); }
+    .sc-field.shaft { border-color: rgba(245,158,11,.45); }
+    .sc-field label { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .sc-field input, .sc-field select {
+      width: 100%; background: none; border: 0; outline: none; padding: 0;
+      color: var(--text); font-size: 15.5px; font-weight: 700; min-height: 22px;
+    }
+    .sc-field.hole select { color: var(--cyan-hi); }
+    .sc-field.shaft select { color: var(--amber); }
+    .sc-field select option { background: var(--bg-card); color: var(--text); }
+
+    /* Visual fit card */
+    .sc-fit-visual {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px; display: grid; gap: 8px;
+    }
+    .sc-fit-top { display: grid; grid-template-columns: 102px minmax(0, 1fr); gap: 9px; align-items: center; }
+    .sc-ring-wrap { display: flex; align-items: center; justify-content: center; }
+    .sc-res-stack { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .sc-res-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-left-width: 3px;
+      border-radius: 9px; padding: 6px 8px;
+    }
+    .sc-res-card.hole { border-left-color: var(--cyan-hi); }
+    .sc-res-card.shaft { border-left-color: var(--amber); }
+    .sc-res-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10.5px; color: var(--muted); margin-bottom: 1px; }
+    .sc-res-head b { color: var(--text); font-family: var(--mono); font-weight: 700; }
+    .sc-res-head strong { font-size: 12px; font-family: var(--mono); }
+    .sc-res-head.hole strong { color: var(--cyan-hi); }
+    .sc-res-head.shaft strong { color: var(--amber); }
+    .sc-res-range { font-size: 14px; font-weight: 800; font-family: var(--mono); letter-spacing: -.02em; color: var(--text); }
+    .sc-res-dev { font-size: 10px; color: var(--muted); margin-top: 1px; font-family: var(--mono); }
+    .sc-band-bar svg { width: 100%; height: 52px; display: block; }
+
+    .sc-verdict { padding: 7px 9px; border-radius: 9px; border: 1px solid; font-size: 11.5px; line-height: 1.35; }
+    .sc-verdict.clear { border-color: rgba(16,185,129,.42); background: rgba(16,185,129,.12); color: #d1fae5; }
+    .sc-verdict.trans { border-color: rgba(245,158,11,.42); background: rgba(245,158,11,.12); color: #fef3c7; }
+    .sc-verdict.inter { border-color: rgba(239,68,68,.42); background: rgba(239,68,68,.12); color: #fee2e2; }
+    html[data-theme="light"] .sc-verdict.clear { color: #065f46; background: rgba(16,185,129,.10); }
+    html[data-theme="light"] .sc-verdict.trans { color: #92400e; background: rgba(245,158,11,.11); }
+    html[data-theme="light"] .sc-verdict.inter { color: #991b1b; background: rgba(239,68,68,.10); }
+    .sc-verdict-title { font-weight: 700; font-size: 12px; margin-bottom: 1px; }
+
+    /* Single-row micrometer Go/No-Go bar */
+    .sc-check-bar {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 7px; align-items: center;
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 11px; padding: 7px;
+    }
+    .sc-chk-tog {
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--cyan-hi);
+      border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .sc-chk-inp {
+      width: 100%; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 8px; color: var(--text); font-size: 15px; font-weight: 700; font-family: var(--mono);
+      text-align: center; outline: none; min-width: 0;
+    }
+    .sc-chk-inp:focus { border-color: var(--cyan-hi); }
+    .sc-chk-status {
+      padding: 6px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--muted);
+      min-width: 82px; text-align: center; white-space: nowrap;
+    }
+    .sc-chk-status.ok { color: #34d399; border-color: rgba(16,185,129,.52); background: rgba(16,185,129,.12); }
+    .sc-chk-status.warn { color: #fbbf24; border-color: rgba(245,158,11,.52); background: rgba(245,158,11,.12); }
+    .sc-chk-status.err { color: #f87171; border-color: rgba(239,68,68,.52); background: rgba(239,68,68,.12); }
+    html[data-theme="light"] .sc-chk-status.ok { color: #047857; }
+    html[data-theme="light"] .sc-chk-status.warn { color: #b45309; }
+    html[data-theme="light"] .sc-chk-status.err { color: #b91c1c; }
+
+    /* Taps & Extrusion */
+    .sc-subtabs-wrap { padding: 10px 12px 0; }
+    .sc-subtabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .sc-search-wrap { position: relative; }
+    .sc-search-inp {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 32px 8px 11px; color: var(--text); font-size: 13px; outline: none;
+    }
+    .sc-search-inp:focus { border-color: var(--cyan-hi); }
+    .sc-search-x {
+      position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; border-radius: 999px; color: var(--muted); font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sc-dd { position: relative; }
+    .sc-dd-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(56,189,248,.48);
+      background: var(--bg-input); color: var(--text); font-size: 13px; font-weight: 700; text-align: left;
+    }
+    .sc-dd-arrow { color: var(--cyan-hi); font-size: 12px; }
+    .sc-dd-btn[aria-expanded="true"] .sc-dd-arrow { transform: rotate(180deg); }
+    .sc-dd-menu {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 60;
+      background: var(--bg-card); border: 1px solid var(--border-hi); border-radius: 11px;
+      padding: 4px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 14px 32px rgba(0,0,0,.48);
+    }
+    .sc-dd-opt {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--text); text-align: left;
+    }
+    .sc-dd-opt:hover { background: var(--bg-card-2); }
+    .sc-dd-opt.active { background: rgba(56,189,248,.18); color: var(--cyan-hi); }
+    html[data-theme="graphite"] .sc-dd-opt.active { background: rgba(245,158,11,.18); color: #fbbf24; }
+    html[data-theme="light"] .sc-dd-opt.active { background: rgba(2,132,199,.13); color: #0369a1; }
+    .sc-dd-code { font-size: 11px; color: var(--muted); font-weight: 600; font-family: var(--mono); }
+
+    .sc-prof-box {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 8px 9px;
+    }
+    .sc-prof-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2px 8px; font-size: 11px; margin-bottom: 3px; }
+    .sc-prof-head strong { color: var(--cyan-hi); font-size: 11.5px; }
+    .sc-prof-head span { color: var(--muted); }
+    .sc-prof-box svg { width: 100%; height: auto; display: block; max-height: 102px; }
+
+    .sc-table-wrap { max-height: 310px; overflow-y: auto; border: 1px solid var(--border); border-radius: 9px; }
+    .sc-table-wrap table.data-table th { position: sticky; top: 0; z-index: 2; padding: 6px; font-size: 10.5px; }
+    .sc-table-wrap table.data-table td { padding: 7px 6px; font-size: 12.5px; }
+    .sc-table-wrap table.data-table tbody tr { cursor: pointer; }
+    table.data-table tr.sc-row-sel td { background: rgba(56,189,248,.16); }
+    html[data-theme="graphite"] table.data-table tr.sc-row-sel td { background: rgba(245,158,11,.17); }
+    html[data-theme="light"] table.data-table tr.sc-row-sel td { background: rgba(2,132,199,.12); }
+
+    /* Extrusion compact cutaway + result card */
+    .sc-ext-vis {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 5px 8px;
+    }
+    .sc-ext-vis svg { width: 100%; height: auto; display: block; max-height: 114px; }
+    .sc-ext-group { display: grid; gap: 4px; }
+    .sc-ext-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+    .sc-chips-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .sc-chip {
+      padding: 4px 8px; min-height: 29px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 700; line-height: 1.2;
+      background: var(--bg-input); border: 1px solid var(--border); color: var(--muted);
+    }
+    .sc-chip.active { background: rgba(56,189,248,.18); border-color: var(--border-hi); color: var(--cyan-hi); }
+    html[data-theme="graphite"] .sc-chip.active { background: rgba(245,158,11,.18); color: #fbbf24; }
+    html[data-theme="light"] .sc-chip.active { background: rgba(2,132,199,.13); color: #0369a1; }
+    .sc-chip-sep { width: 1px; height: 20px; background: var(--border); margin: 0 2px; flex: 0 0 auto; }
+    .sc-chips-tight { flex-wrap: nowrap; align-items: center; gap: 4px; }
+    .sc-chips-tight .sc-chip { flex: 1 1 auto; padding: 4px 4px; font-size: 11px; text-align: center; white-space: nowrap; }
+
+    .sc-ext-card {
+      background: var(--bg-input); border: 1px solid rgba(56,189,248,.38); border-radius: 12px; padding: 9px 11px;
+    }
+    html[data-theme="graphite"] .sc-ext-card { border-color: rgba(245,158,11,.42); }
+    .sc-ext-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .sc-ext-title { font-size: 15px; font-weight: 800; color: var(--cyan-hi); }
+    .sc-ext-badge {
+      font-size: 11px; font-weight: 700; color: var(--amber);
+      background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.35);
+      border-radius: 999px; padding: 2px 9px; white-space: nowrap;
+    }
+    .sc-ext-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .sc-ext-kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; }
+    .sc-ext-kpi.kpi-act { border-color: var(--border-hi); }
+    .sc-ext-kpi-lbl { font-size: 10px; color: var(--muted); margin-bottom: 1px; }
+    .sc-ext-kpi-val { font-size: 14px; font-weight: 800; color: var(--text); font-family: var(--mono); }
+    .sc-ext-kpi-val.amber { color: var(--amber); }
+    .sc-ext-kpi-val.green { color: #34d399; }
+    .sc-ext-kpi-val.cyan { color: var(--cyan-hi); }
+    html[data-theme="light"] .sc-ext-kpi-val.green { color: #047857; }
+    .sc-ext-kpi-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .sc-ext-foot { margin-top: 7px; font-size: 11px; line-height: 1.35; color: var(--muted); }
+    .sc-ext-foot.warn { color: #fbbf24; font-weight: 600; }
+    .sc-ext-foot.err { color: #f87171; font-weight: 600; }
+    .sc-ext-foot.info { color: var(--cyan-hi); font-weight: 600; }
+    html[data-theme="light"] .sc-ext-foot.warn { color: #b45309; }
+    html[data-theme="light"] .sc-ext-foot.err { color: #b91c1c; }
+
     /* Bottom Navigation */
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
@@ -1220,131 +1434,150 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
 
     <section id="view-simulation" hidden></section>
 
-    <!-- TAB 2: ISO 286 TOLERANCES + BEGINNER GUIDE + GOST/OST LIBRARY -->
+    <!-- TAB 2: ISO 286-2 TOLERANCES & FITS (compact prototype layout) -->
     <section id="view-tolerances" hidden>
-      <!-- Visual beginner's guide (live for current size D) -->
-      <div class="card" style="margin-bottom:10px;">
-        <details id="tol-guide-panel" open>
-          <summary class="card-head" style="cursor:pointer;list-style:none;">
-            <div class="card-title">Памятка по допускам (просто и наглядно)</div>
-            <span class="chip">1000 мкм = 1 мм</span>
-          </summary>
-          <div class="acc-body" style="padding-top:4px;">
-            <div id="tol-visual-guide"></div>
+      <div class="card sc-card">
+        <div class="sc-head">
+          <div class="sc-head-title">Допуски и посадки</div>
+          <span class="sc-head-meta mono" id="tol-band-label">ISO 286 · 24…30 мм</span>
+        </div>
+        <div class="sc-body">
+          <div class="sc-hero-row">
+            <div class="sc-hero-nom mono">
+              <span>Ø<span id="tol-nom-lbl">25</span></span>
+              <span class="sc-hero-frac"><span class="h-top" id="tol-h-lbl">H7</span><span class="h-bot" id="tol-s-lbl">g6</span></span>
+            </div>
+            <span class="sc-fit-pill clear" id="tol-fit-badge">✋ С зазором</span>
           </div>
-        </details>
-      </div>
 
-      <div class="tol-grid">
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">Допуски и посадки (ISO 286 / ЕСДП)</div>
-            <span class="chip" id="tol-fit-badge">С зазором</span>
+          <div class="sc-presets" role="group" aria-label="Популярные посадки">
+            <button type="button" class="sc-preset" data-tol-preset="H14,h14">Свободно<span class="sc-chip-sub">H14/h14</span></button>
+            <button type="button" class="sc-preset active" data-tol-preset="H7,g6">Скользит<span class="sc-chip-sub">H7/g6</span></button>
+            <button type="button" class="sc-preset" data-tol-preset="H7,k6">Вплотную<span class="sc-chip-sub">H7/k6</span></button>
+            <button type="button" class="sc-preset" data-tol-preset="H7,p6">Под пресс<span class="sc-chip-sub">H7/p6</span></button>
           </div>
-          <div class="acc-body">
-            <div class="row-gap" style="flex-wrap:wrap;gap:5px;margin-bottom:8px;">
-              <button type="button" class="btn" data-tol-preset="H9,d9" style="font-size:11px;padding:4px 8px;min-height:28px;">Свободная H9/d9</button>
-              <button type="button" class="btn" data-tol-preset="H7,g6" style="font-size:11px;padding:4px 8px;min-height:28px;">Скользящая H7/g6</button>
-              <button type="button" class="btn" data-tol-preset="H7,h6" style="font-size:11px;padding:4px 8px;min-height:28px;">Плотная H7/h6</button>
-              <button type="button" class="btn" data-tol-preset="H7,k6" style="font-size:11px;padding:4px 8px;min-height:28px;">Переходная H7/k6</button>
-              <button type="button" class="btn" data-tol-preset="H7,p6" style="font-size:11px;padding:4px 8px;min-height:28px;">Прессовая H7/p6</button>
-              <button type="button" class="btn" data-tol-preset="H14,h14" style="font-size:11px;padding:4px 8px;min-height:28px;">Общие H14/h14</button>
+
+          <div class="sc-inp-3">
+            <div class="sc-field">
+              <label for="tol-nom">Диаметр, мм</label>
+              <input type="number" id="tol-nom" class="mono" inputmode="decimal" min="1" max="500" step="any" value="25" />
             </div>
-            <div class="field">
-              <label class="field-label" for="tol-nom">Номинальный размер D, мм (1…500)</label>
-              <div class="stepper">
-                <button type="button" class="step-btn" data-step-target="tol-nom" data-step-delta="-1">−</button>
-                <input type="number" id="tol-nom" value="25" min="1" max="500" step="1" />
-                <button type="button" class="step-btn" data-step-target="tol-nom" data-step-delta="1">+</button>
-              </div>
+            <div class="sc-field hole">
+              <label for="tol-hole">Отверстие</label>
+              <select id="tol-hole" class="mono"></select>
             </div>
-            <div class="form-grid">
-              <div class="field">
-                <label class="field-label" for="tol-hole">Отверстие / внутри (большая буква)</label>
-                <select id="tol-hole" class="input-plain"></select>
-              </div>
-              <div class="field">
-                <label class="field-label" for="tol-shaft">Вал / снаружи (маленькая буква)</label>
-                <select id="tol-shaft" class="input-plain"></select>
-              </div>
+            <div class="sc-field shaft">
+              <label for="tol-shaft">Вал</label>
+              <select id="tol-shaft" class="mono"></select>
             </div>
-            <div class="kpi-grid" id="tol-kpis"></div>
+          </div>
+
+          <div class="sc-fit-visual">
+            <div class="sc-fit-top">
+              <div class="sc-ring-wrap" id="tol-ring-wrap"></div>
+              <div class="sc-res-stack" id="tol-kpis"></div>
+            </div>
+            <div class="sc-band-bar" id="tol-svg-wrap"></div>
+            <div class="sc-verdict clear" id="tol-verdict"></div>
+          </div>
+
+          <div class="sc-check-bar">
+            <button type="button" id="tol-meas-toggle" class="sc-chk-tog">📏 Отв.</button>
+            <input type="number" id="tol-meas" class="sc-chk-inp" step="0.001" inputmode="decimal" placeholder="25.011" />
+            <div id="tol-meas-result" class="sc-chk-status">—</div>
           </div>
         </div>
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">Схема полей допусков (мкм)</div>
-            <span class="mono muted" id="tol-band-label">18…30 мм</span>
-          </div>
-          <div id="tol-svg-wrap" style="padding:12px;"></div>
-        </div>
-      </div>
-
-      <!-- Built-in & User-Uploaded GOST / OST Reference -->
-      <div class="card" style="margin-top:10px;">
-        <details id="gost-panel">
-          <summary class="card-head" style="cursor:pointer;list-style:none;">
-            <div class="card-title">Справочник ГОСТ / ОСТ (из чертежа)</div>
-            <span class="chip" id="gost-count-badge">База + свои</span>
-          </summary>
-          <div class="acc-body" style="padding-top:4px;">
-            <input type="search" id="gost-search" class="input-plain" placeholder="Поиск по ГОСТ, ОСТ, H14, 2768, 13920, 070.014..." style="margin-bottom:8px;" />
-            <div id="gost-list" style="display:grid;gap:7px;"></div>
-            <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border);">
-              <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Загрузить свой ГОСТ / ОСТ (файл или заметка)</div>
-              <div class="row-gap" style="flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-                <label class="btn btn-primary" style="cursor:pointer;min-height:32px;display:inline-flex;align-items:center;">
-                  📂 Загрузить файл (.txt, .md, .pdf)
-                  <input type="file" id="gost-file-input" accept=".txt,.md,.pdf,.html,.csv" style="display:none;" />
-                </label>
-                <button type="button" class="btn" id="gost-add-toggle" style="min-height:32px;">＋ Добавить заметку вручную</button>
-              </div>
-              <div id="gost-manual-form" hidden style="display:grid;gap:6px;margin-top:6px;">
-                <input type="text" id="gost-custom-title" class="input-plain" placeholder="Название, например: ОСТ 4Г0.070.014 (гибка)" />
-                <textarea id="gost-custom-body" class="input-plain" rows="3" placeholder="Краткие требования или выписка из стандарта..."></textarea>
-                <button type="button" class="btn btn-primary" id="gost-custom-save" style="min-height:32px;">Сохранить в справочник</button>
-              </div>
-            </div>
-          </div>
-        </details>
       </div>
     </section>
 
-    <!-- TAB 3: TAP DRILL TABLES -->
+    <!-- TAB 3: TAPS & SHEET-METAL EXTRUSION (compact prototype layout) -->
     <section id="view-taps" hidden>
-      <div class="card">
-        <div class="card-head" style="flex-direction:column;align-items:stretch;gap:8px;">
-          <div class="row-between">
-            <div class="card-title">Сверло под метчик (M1–M52 и мировые резьбы)</div>
-          </div>
-          <div class="seg-tabs" style="width:100%;max-width:100%;min-width:0;overflow-x:auto;display:flex;gap:4px;padding-bottom:2px;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none;">
-            <button type="button" class="seg-tab active" data-taptab="metric" style="flex:0 0 auto;white-space:nowrap;">M (осн.)</button>
-            <button type="button" class="seg-tab" data-taptab="fine" style="flex:0 0 auto;white-space:nowrap;">MF (мелк.)</button>
-            <button type="button" class="seg-tab" data-taptab="bsp" style="flex:0 0 auto;white-space:nowrap;">G (BSPP)</button>
-            <button type="button" class="seg-tab" data-taptab="npt" style="flex:0 0 auto;white-space:nowrap;">NPT / R</button>
-            <button type="button" class="seg-tab" data-taptab="inch" style="flex:0 0 auto;white-space:nowrap;">UNC / UNF</button>
-            <button type="button" class="seg-tab" data-taptab="tr" style="flex:0 0 auto;white-space:nowrap;">Tr (трап.)</button>
-            <button type="button" class="seg-tab" data-taptab="pg" style="flex:0 0 auto;white-space:nowrap;">Pg (сальн.)</button>
+      <div class="card sc-card">
+        <div class="sc-subtabs-wrap">
+          <div class="seg-tabs sc-subtabs">
+            <button type="button" class="seg-tab active" data-taps-view="threads">Метчики</button>
+            <button type="button" class="seg-tab" data-taps-view="extrusion">Вытяжка в листе</button>
           </div>
         </div>
-        <div class="acc-body">
-          <input type="search" id="tap-search" class="input-plain" placeholder="Сквозной поиск: M42, 1.5, G 1/2, NPT, 1/4-20, Tr20, Pg16..." />
-          <details style="margin:6px 0 8px;">
-            <summary style="font-size:12px;color:var(--cyan-hi);cursor:pointer;font-weight:600;">Калькулятор нестандартной метрической резьбы</summary>
-            <div class="form-grid" style="margin-top:6px;">
-              <div class="field"><label class="field-label" for="tap-custom-d">Диаметр D, мм</label><input type="number" id="tap-custom-d" class="input-plain" value="32" min="1" max="200" step="0.5" /></div>
-              <div class="field"><label class="field-label" for="tap-custom-p">Шаг P, мм</label><input type="number" id="tap-custom-p" class="input-plain" value="1.5" min="0.2" max="10" step="0.25" /></div>
+
+        <!-- Sub-tab 1: Threads & Drills -->
+        <div id="taps-panel-threads" class="sc-body">
+          <div class="sc-search-wrap">
+            <input type="search" id="tap-search" class="sc-search-inp" placeholder="Поиск: M12, G1/2, Tr20, Pg..." autocomplete="off" />
+            <button type="button" id="tap-search-clear" class="sc-search-x" aria-label="Очистить" hidden>✕</button>
+          </div>
+
+          <div class="sc-dd" id="tap-dd">
+            <button type="button" class="sc-dd-btn" id="tap-dd-btn" aria-haspopup="listbox" aria-expanded="false">
+              <span id="tap-dd-label">Метрическая основная</span>
+              <span class="sc-dd-arrow">▾</span>
+            </button>
+            <div class="sc-dd-menu" id="tap-dd-menu" hidden role="listbox">
+              <button type="button" class="sc-dd-opt active" data-taptab="metric"><span>Метрическая основная</span><span class="sc-dd-code">M</span></button>
+              <button type="button" class="sc-dd-opt" data-taptab="fine"><span>Метрическая мелкая</span><span class="sc-dd-code">MF</span></button>
+              <button type="button" class="sc-dd-opt" data-taptab="bsp"><span>Трубная цилиндрическая</span><span class="sc-dd-code">G (BSPP)</span></button>
+              <button type="button" class="sc-dd-opt" data-taptab="npt"><span>Трубная коническая</span><span class="sc-dd-code">NPT / R</span></button>
+              <button type="button" class="sc-dd-opt" data-taptab="inch"><span>Дюймовая</span><span class="sc-dd-code">UNC / UNF</span></button>
+              <button type="button" class="sc-dd-opt" data-taptab="tr"><span>Трапецеидальная</span><span class="sc-dd-code">Tr</span></button>
+              <button type="button" class="sc-dd-opt" data-taptab="pg"><span>Кабельная сальниковая</span><span class="sc-dd-code">Pg</span></button>
             </div>
-            <div id="tap-custom-out" class="mono" style="font-size:12px;margin-top:4px;color:var(--amber);"></div>
-          </details>
-          <div class="data-table-wrap">
+          </div>
+
+          <div id="tap-profile-card" class="sc-prof-box" hidden></div>
+
+          <div class="data-table-wrap sc-table-wrap">
             <table class="data-table">
               <thead>
-                <tr><th>Резьба</th><th>Шаг / ниток</th><th>Сверло, мм</th><th>Примечание</th></tr>
+                <tr><th>Резьба</th><th>Шаг</th><th>Сверло</th><th>Примеч.</th></tr>
               </thead>
               <tbody id="tap-tbody"></tbody>
             </table>
           </div>
+        </div>
+
+        <!-- Sub-tab 2: Sheet-Metal Extrusion / Collar -->
+        <div id="taps-panel-extrusion" class="sc-body" hidden>
+          <div class="sc-ext-vis" id="ext-svg-wrap"></div>
+
+          <div class="sc-ext-group">
+            <div class="sc-ext-lbl">1. Толщина листа</div>
+            <div class="sc-chips-row">
+              <button type="button" class="sc-chip" data-ext-t="0.8">0.8</button>
+              <button type="button" class="sc-chip" data-ext-t="1">1.0</button>
+              <button type="button" class="sc-chip" data-ext-t="1.2">1.2</button>
+              <button type="button" class="sc-chip active" data-ext-t="1.5">1.5</button>
+              <button type="button" class="sc-chip" data-ext-t="2">2.0</button>
+              <button type="button" class="sc-chip" data-ext-t="2.5">2.5</button>
+              <button type="button" class="sc-chip" data-ext-t="3">3.0</button>
+            </div>
+          </div>
+
+          <div class="sc-ext-group">
+            <div class="sc-ext-lbl">2. Резьба</div>
+            <div class="sc-chips-row">
+              <button type="button" class="sc-chip" data-ext-thread="M3">M3</button>
+              <button type="button" class="sc-chip" data-ext-thread="M4">M4</button>
+              <button type="button" class="sc-chip" data-ext-thread="M5">M5</button>
+              <button type="button" class="sc-chip active" data-ext-thread="M6">M6</button>
+              <button type="button" class="sc-chip" data-ext-thread="M8">M8</button>
+              <button type="button" class="sc-chip" data-ext-thread="M10">M10</button>
+              <button type="button" class="sc-chip" data-ext-thread="M12">M12</button>
+            </div>
+          </div>
+
+          <div class="sc-ext-group">
+            <div class="sc-ext-lbl">3. Материал и метчик</div>
+            <div class="sc-chips-row sc-chips-tight">
+              <button type="button" class="sc-chip active" data-ext-mat="steel">Сталь</button>
+              <button type="button" class="sc-chip" data-ext-mat="stainless">Нерж.</button>
+              <button type="button" class="sc-chip" data-ext-mat="aluminum">Алюм.</button>
+              <span class="sc-chip-sep" aria-hidden="true"></span>
+              <button type="button" class="sc-chip" data-ext-tap="cut">Режущий</button>
+              <button type="button" class="sc-chip active" data-ext-tap="roll">Раскатной</button>
+            </div>
+          </div>
+
+          <div class="sc-ext-card" id="ext-res-card"></div>
         </div>
       </div>
     </section>
@@ -1635,67 +1868,92 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         { id: 'P20/V20', name: 'P20/V20', radius: 4.0, minFlange: 16 }
       ];
 
-      /* ISO 286 Data (13 bands up to 500 mm, micrometers) */
+      /* ISO 286-2:2010 Data (24 sub-bands up to 500 mm, micrometers) */
       const ISO_BANDS = [
-        [1, 3], [3, 6], [6, 10], [10, 18], [18, 30], [30, 50],
-        [50, 80], [80, 120], [120, 180], [180, 250], [250, 315], [315, 400], [400, 500]
+        [1, 3], [3, 6], [6, 10], [10, 18], [18, 24], [24, 30], [30, 40], [40, 50],
+        [50, 65], [65, 80], [80, 100], [100, 120], [120, 140], [140, 160], [160, 180], [180, 200],
+        [200, 225], [225, 250], [250, 280], [280, 315], [315, 355], [355, 400], [400, 450], [450, 500]
       ];
       const IT_TABLE = {
-        5:  [4, 5, 6, 8, 9, 11, 13, 15, 18, 20, 23, 25, 27],
-        6:  [6, 8, 9, 11, 13, 16, 19, 22, 25, 29, 32, 36, 40],
-        7:  [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],
-        8:  [14, 18, 22, 27, 33, 39, 46, 54, 63, 72, 81, 89, 97],
-        9:  [25, 30, 36, 43, 52, 62, 74, 87, 100, 115, 130, 140, 155],
-        10: [40, 48, 58, 70, 84, 100, 120, 140, 160, 185, 210, 230, 250],
-        11: [60, 75, 90, 110, 130, 160, 190, 220, 250, 290, 320, 360, 400],
-        12: [100, 120, 150, 180, 210, 250, 300, 350, 400, 460, 520, 570, 630],
-        14: [250, 300, 360, 430, 520, 620, 740, 870, 1000, 1150, 1300, 1400, 1550]
+        5:  [4,5,6,8,9,9,11,11,13,13,15,15,18,18,18,20,20,20,23,23,25,25,27,27],
+        6:  [6,8,9,11,13,13,16,16,19,19,22,22,25,25,25,29,29,29,32,32,36,36,40,40],
+        7:  [10,12,15,18,21,21,25,25,30,30,35,35,40,40,40,46,46,46,52,52,57,57,63,63],
+        8:  [14,18,22,27,33,33,39,39,46,46,54,54,63,63,63,72,72,72,81,81,89,89,97,97],
+        9:  [25,30,36,43,52,52,62,62,74,74,87,87,100,100,100,115,115,115,130,130,140,140,155,155],
+        10: [40,48,58,70,84,84,100,100,120,120,140,140,160,160,160,185,185,185,210,210,230,230,250,250],
+        11: [60,75,90,110,130,130,160,160,190,190,220,220,250,250,250,290,290,290,320,320,360,360,400,400],
+        12: [100,120,150,180,210,210,250,250,300,300,350,350,400,400,400,460,460,460,520,520,570,570,630,630],
+        13: [140,180,220,270,330,330,390,390,460,460,540,540,630,630,630,720,720,720,810,810,890,890,970,970],
+        14: [250,300,360,430,520,520,620,620,740,740,870,870,1000,1000,1000,1150,1150,1150,1300,1300,1400,1400,1550,1550]
       };
+      const Z24 = new Array(24).fill(0);
+      const C24 = [-60,-70,-80,-95,-110,-110,-120,-130,-140,-150,-170,-180,-200,-210,-230,-240,-260,-280,-300,-330,-360,-400,-440,-480];
+      const D24 = [-20,-30,-40,-50,-65,-65,-80,-80,-100,-100,-120,-120,-145,-145,-145,-170,-170,-170,-190,-190,-210,-210,-230,-230];
+      const E24 = [-14,-20,-25,-32,-40,-40,-50,-50,-60,-60,-72,-72,-85,-85,-85,-100,-100,-100,-110,-110,-125,-125,-135,-135];
+      const F24 = [-6,-10,-13,-16,-20,-20,-25,-25,-30,-30,-36,-36,-43,-43,-43,-50,-50,-50,-56,-56,-62,-62,-68,-68];
+      const G24 = [-2,-4,-5,-6,-7,-7,-9,-9,-10,-10,-12,-12,-14,-14,-14,-15,-15,-15,-17,-17,-18,-18,-20,-20];
+      const neg24 = function (a) { return a.map(function (v) { return -v; }); };
       const HOLE_FUNDS = {
-        H6:  { g: 6, ei: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        H7:  { g: 7, ei: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        H8:  { g: 8, ei: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        H9:  { g: 9, ei: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        H10: { g: 10, ei: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        H11: { g: 11, ei: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        H12: { g: 12, ei: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        H14: { g: 14, ei: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        G6:  { g: 6, ei: [2,4,5,6,7,9,10,12,14,15,17,18,20] },
-        G7:  { g: 7, ei: [2,4,5,6,7,9,10,12,14,15,17,18,20] },
-        F8:  { g: 8, ei: [6,10,13,16,20,25,30,36,43,50,56,62,68] },
-        E8:  { g: 8, ei: [14,20,25,32,40,50,60,72,85,100,110,125,135] },
-        D9:  { g: 9, ei: [20,30,40,50,65,80,100,120,145,170,190,210,230] },
+        H5:  { g: 5, ei: Z24 },
+        H6:  { g: 6, ei: Z24 },
+        H7:  { g: 7, ei: Z24 },
+        H8:  { g: 8, ei: Z24 },
+        H9:  { g: 9, ei: Z24 },
+        H10: { g: 10, ei: Z24 },
+        H11: { g: 11, ei: Z24 },
+        H12: { g: 12, ei: Z24 },
+        H13: { g: 13, ei: Z24 },
+        H14: { g: 14, ei: Z24 },
+        G6:  { g: 6, ei: neg24(G24) },
+        G7:  { g: 7, ei: neg24(G24) },
+        F7:  { g: 7, ei: neg24(F24) },
+        F8:  { g: 8, ei: neg24(F24) },
+        E8:  { g: 8, ei: neg24(E24) },
+        D9:  { g: 9, ei: neg24(D24) },
+        C11: { g: 11, ei: neg24(C24) },
+        JS6: { g: 6, sym: true },
         JS7: { g: 7, sym: true },
+        JS9: { g: 9, sym: true },
         JS14:{ g: 14, sym: true },
-        K7:  { g: 7, es: [0,3,5,6,6,7,9,10,12,13,16,17,18] },
-        N7:  { g: 7, es: [-4,-4,-4,-5,-7,-8,-9,-10,-12,-14,-14,-16,-17] },
-        P7:  { g: 7, es: [-6,-8,-9,-11,-14,-17,-21,-24,-28,-33,-36,-41,-45] }
+        K6:  { g: 6, es: [0,2,2,2,2,2,3,3,4,4,4,4,4,4,4,5,5,5,5,5,7,7,8,8] },
+        K7:  { g: 7, es: [0,3,5,6,6,6,7,7,9,9,10,10,12,12,12,13,13,13,16,16,17,17,18,18] },
+        M7:  { g: 7, es: [-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] },
+        N7:  { g: 7, es: [-4,-4,-4,-5,-7,-7,-8,-8,-9,-9,-10,-10,-12,-12,-12,-14,-14,-14,-14,-14,-16,-16,-17,-17] },
+        N9:  { g: 9, es: [-4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] },
+        P7:  { g: 7, es: [-6,-8,-9,-11,-14,-14,-17,-17,-21,-21,-24,-24,-28,-28,-28,-33,-33,-33,-36,-36,-41,-41,-45,-45] },
+        P9:  { g: 9, es: [-6,-12,-15,-18,-22,-22,-26,-26,-32,-32,-37,-37,-43,-43,-43,-50,-50,-50,-56,-56,-62,-62,-68,-68] },
+        R7:  { g: 7, es: [-10,-11,-13,-16,-20,-20,-25,-25,-30,-32,-38,-41,-48,-50,-53,-60,-63,-67,-74,-78,-87,-93,-103,-109] },
+        S7:  { g: 7, es: [-14,-15,-17,-21,-27,-27,-34,-34,-42,-48,-58,-66,-77,-85,-93,-105,-113,-123,-138,-150,-169,-187,-209,-229] }
       };
       const SHAFT_FUNDS = {
-        d9:  { g: 9, es: [-20,-30,-40,-50,-65,-80,-100,-120,-145,-170,-190,-210,-230] },
-        e8:  { g: 8, es: [-14,-20,-25,-32,-40,-50,-60,-72,-85,-100,-110,-125,-135] },
-        f7:  { g: 7, es: [-6,-10,-13,-16,-20,-25,-30,-36,-43,-50,-56,-62,-68] },
-        g6:  { g: 6, es: [-2,-4,-5,-6,-7,-9,-10,-12,-14,-15,-17,-18,-20] },
-        h5:  { g: 5, es: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        h6:  { g: 6, es: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        h7:  { g: 7, es: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        h8:  { g: 8, es: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        h9:  { g: 9, es: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        h11: { g: 11, es: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        h12: { g: 12, es: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
-        h14: { g: 14, es: [0,0,0,0,0,0,0,0,0,0,0,0,0] },
+        c11: { g: 11, es: C24 },
+        d9:  { g: 9, es: D24 },
+        e8:  { g: 8, es: E24 },
+        f6:  { g: 6, es: F24 },
+        f7:  { g: 7, es: F24 },
+        g6:  { g: 6, es: G24 },
+        h5:  { g: 5, es: Z24 },
+        h6:  { g: 6, es: Z24 },
+        h7:  { g: 7, es: Z24 },
+        h8:  { g: 8, es: Z24 },
+        h9:  { g: 9, es: Z24 },
+        h11: { g: 11, es: Z24 },
+        h12: { g: 12, es: Z24 },
+        h13: { g: 13, es: Z24 },
+        h14: { g: 14, es: Z24 },
         js6: { g: 6, sym: true },
         js7: { g: 7, sym: true },
+        js9: { g: 9, sym: true },
         js14:{ g: 14, sym: true },
-        k5:  { g: 5, ei: [0,1,1,1,2,2,2,3,3,4,4,4,5] },
-        k6:  { g: 6, ei: [0,1,1,1,2,2,2,3,3,4,4,4,5] },
-        m5:  { g: 5, ei: [2,4,6,7,8,9,11,13,15,17,20,21,23] },
-        m6:  { g: 6, ei: [2,4,6,7,8,9,11,13,15,17,20,21,23] },
-        n6:  { g: 6, ei: [4,8,10,12,15,17,20,23,27,31,34,37,40] },
-        p6:  { g: 6, ei: [6,12,15,18,22,26,32,37,43,50,56,62,68] },
-        r6:  { g: 6, ei: [10,15,19,23,28,34,41,51,63,77,94,108,126] },
-        s6:  { g: 6, ei: [14,19,23,28,35,43,53,71,85,122,158,190,232] },
-        u6:  { g: 6, ei: [18,23,28,33,41,60,87,124,170,236,315,390,490] }
+        k5:  { g: 5, ei: [0,1,1,1,2,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4,4,4,5,5] },
+        k6:  { g: 6, ei: [0,1,1,1,2,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4,4,4,5,5] },
+        m5:  { g: 5, ei: [2,4,6,7,8,8,9,9,11,11,13,13,15,15,15,17,17,17,20,20,21,21,23,23] },
+        m6:  { g: 6, ei: [2,4,6,7,8,8,9,9,11,11,13,13,15,15,15,17,17,17,20,20,21,21,23,23] },
+        n6:  { g: 6, ei: [4,8,10,12,15,15,17,17,20,20,23,23,27,27,27,31,31,31,34,34,37,37,40,40] },
+        p6:  { g: 6, ei: [6,12,15,18,22,22,26,26,32,32,37,37,43,43,43,50,50,50,56,56,62,62,68,68] },
+        r6:  { g: 6, ei: [10,15,19,23,28,28,34,34,41,43,51,54,63,65,68,77,80,84,94,98,108,114,126,132] },
+        s6:  { g: 6, ei: [14,19,23,28,35,35,43,43,53,59,71,79,92,100,108,122,130,140,158,170,190,208,232,252] },
+        u6:  { g: 6, ei: [18,23,28,33,41,48,60,70,87,102,124,144,170,190,210,236,258,284,315,350,390,435,490,540] }
       };
 
       const TAP_TABLES = {
@@ -1721,21 +1979,25 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           ['M3×0.35', '0.35', '2.65', 'Мелкий шаг'], ['M4×0.5', '0.5', '3.5', 'Мелкий шаг'],
           ['M5×0.5', '0.5', '4.5', 'Мелкий шаг'], ['M6×0.75', '0.75', '5.25', 'Мелкий шаг'],
           ['M8×0.75', '0.75', '7.25', 'Мелкий шаг'], ['M8×1.0', '1.0', '7.0', 'Мелкий шаг'],
-          ['M10×1.0', '1.0', '9.0', 'Мелкий шаг'], ['M10×1.25', '1.25', '8.8', 'Мелкий шаг'],
-          ['M12×1.0', '1.0', '11.0', 'Мелкий шаг'], ['M12×1.25', '1.25', '10.8', 'Мелкий шаг'],
-          ['M12×1.5', '1.5', '10.5', 'Мелкий шаг'], ['M14×1.25', '1.25', '12.8', 'Мелкий шаг'],
-          ['M14×1.5', '1.5', '12.5', 'Мелкий шаг'], ['M16×1.5', '1.5', '14.5', 'Мелкий шаг'],
-          ['M18×1.5', '1.5', '16.5', 'Мелкий шаг'], ['M20×1.5', '1.5', '18.5', 'Мелкий шаг'],
-          ['M22×1.5', '1.5', '20.5', 'Мелкий шаг'], ['M24×1.5', '1.5', '22.5', 'Мелкий шаг'],
-          ['M24×2.0', '2.0', '22.0', 'Мелкий шаг'], ['M27×1.5', '1.5', '25.5', 'Мелкий шаг'],
+          ['M10×0.75', '0.75', '9.25', 'Мелкий шаг'], ['M10×1.0', '1.0', '9.0', 'Мелкий шаг'],
+          ['M10×1.25', '1.25', '8.8', 'Мелкий шаг'], ['M12×1.0', '1.0', '11.0', 'Мелкий шаг'],
+          ['M12×1.25', '1.25', '10.8', 'Мелкий шаг'], ['M12×1.5', '1.5', '10.5', 'Мелкий шаг'],
+          ['M14×1.25', '1.25', '12.8', 'Мелкий шаг'], ['M14×1.5', '1.5', '12.5', 'Мелкий шаг'],
+          ['M16×1.0', '1.0', '15.0', 'Мелкий шаг'], ['M16×1.5', '1.5', '14.5', 'Мелкий шаг'],
+          ['M18×1.5', '1.5', '16.5', 'Мелкий шаг'], ['M20×1.0', '1.0', '19.0', 'Мелкий шаг'],
+          ['M20×1.5', '1.5', '18.5', 'Мелкий шаг'], ['M22×1.5', '1.5', '20.5', 'Мелкий шаг'],
+          ['M24×1.5', '1.5', '22.5', 'Мелкий шаг'], ['M24×2.0', '2.0', '22.0', 'Мелкий шаг'],
+          ['M25×1.5', '1.5', '23.5', 'Кабельн. / гидравл.'], ['M27×1.5', '1.5', '25.5', 'Мелкий шаг'],
           ['M27×2.0', '2.0', '25.0', 'Мелкий шаг'], ['M30×1.5', '1.5', '28.5', 'Мелкий шаг'],
-          ['M30×2.0', '2.0', '28.0', 'Мелкий шаг'], ['M33×2.0', '2.0', '31.0', 'Мелкий шаг'],
-          ['M36×1.5', '1.5', '34.5', 'Мелкий шаг'], ['M36×2.0', '2.0', '34.0', 'Мелкий шаг'],
-          ['M36×3.0', '3.0', '33.0', 'Мелкий шаг'], ['M39×2.0', '2.0', '37.0', 'Мелкий шаг'],
+          ['M30×2.0', '2.0', '28.0', 'Мелкий шаг'], ['M32×1.5', '1.5', '30.5', 'Кабельн. / гидравл.'],
+          ['M33×2.0', '2.0', '31.0', 'Мелкий шаг'], ['M36×1.5', '1.5', '34.5', 'Мелкий шаг'],
+          ['M36×2.0', '2.0', '34.0', 'Мелкий шаг'], ['M36×3.0', '3.0', '33.0', 'Мелкий шаг'],
+          ['M39×2.0', '2.0', '37.0', 'Мелкий шаг'], ['M40×1.5', '1.5', '38.5', 'Кабельн. / гидравл.'],
           ['M42×2.0', '2.0', '40.0', 'Мелкий шаг'], ['M42×3.0', '3.0', '39.0', 'Мелкий шаг'],
           ['M45×2.0', '2.0', '43.0', 'Мелкий шаг'], ['M48×2.0', '2.0', '46.0', 'Мелкий шаг'],
           ['M48×3.0', '3.0', '45.0', 'Мелкий шаг'], ['M50×1.5', '1.5', '48.5', 'Мелкий шаг'],
-          ['M50×2.0', '2.0', '48.0', 'Мелкий шаг'], ['M50×3.0', '3.0', '47.0', 'Мелкий шаг']
+          ['M50×2.0', '2.0', '48.0', 'Мелкий шаг'], ['M50×3.0', '3.0', '47.0', 'Мелкий шаг'],
+          ['M63×1.5', '1.5', '61.5', 'Кабельн. ввод M63']
         ],
         bsp: [
           ['G 1/16"', '28 нит/дюйм', '6.6', 'BSPP 55° · наруж. Ø7.72'],
@@ -1746,22 +2008,22 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           ['G 1 1/2"', '11 нит/дюйм', '45.25', 'BSPP 55° · наруж. Ø47.80'], ['G 2"', '11 нит/дюйм', '57.0', 'BSPP 55° · наруж. Ø59.61']
         ],
         npt: [
-          ['NPT 1/16"', '27 нит/дюйм', '6.3', 'Конич. 60° (США) · 1:16'],
-          ['NPT 1/8"', '27 нит/дюйм', '8.5', 'Конич. 60° (США) · 1:16'],
-          ['NPT 1/4"', '18 нит/дюйм', '11.1', 'Конич. 60° (США) · 1:16'],
-          ['NPT 3/8"', '18 нит/дюйм', '14.5', 'Конич. 60° (США) · 1:16'],
-          ['NPT 1/2"', '14 нит/дюйм', '18.0', 'Конич. 60° (США) · 1:16'],
-          ['NPT 3/4"', '14 нит/дюйм', '23.2', 'Конич. 60° (США) · 1:16'],
-          ['NPT 1"', '11.5 нит/дюйм', '29.2', 'Конич. 60° (США) · 1:16'],
-          ['NPT 1 1/4"', '11.5 нит/дюйм', '38.0', 'Конич. 60° (США) · 1:16'],
-          ['NPT 1 1/2"', '11.5 нит/дюйм', '44.0', 'Конич. 60° (США) · 1:16'],
-          ['NPT 2"', '11.5 нит/дюйм', '56.0', 'Конич. 60° (США) · 1:16'],
-          ['Rc 1/8"', '28 нит/дюйм', '8.4', 'BSPT 55° конич. · 1:16'],
-          ['Rc 1/4"', '19 нит/дюйм', '11.2', 'BSPT 55° конич. · 1:16'],
-          ['Rc 3/8"', '19 нит/дюйм', '14.75', 'BSPT 55° конич. · 1:16'],
-          ['Rc 1/2"', '14 нит/дюйм', '18.25', 'BSPT 55° конич. · 1:16'],
-          ['Rc 3/4"', '14 нит/дюйм', '23.75', 'BSPT 55° конич. · 1:16'],
-          ['Rc 1"', '11 нит/дюйм', '30.0', 'BSPT 55° конич. · 1:16']
+          ['NPT 1/16"', '27 нит/дюйм', '6.3', 'Конич. 60° · 1:16 · Ø7.94'],
+          ['NPT 1/8"', '27 нит/дюйм', '8.5', 'Конич. 60° · 1:16 · Ø10.29'],
+          ['NPT 1/4"', '18 нит/дюйм', '11.1', 'Конич. 60° · 1:16 · Ø13.72'],
+          ['NPT 3/8"', '18 нит/дюйм', '14.5', 'Конич. 60° · 1:16 · Ø17.15'],
+          ['NPT 1/2"', '14 нит/дюйм', '18.0', 'Конич. 60° · 1:16 · Ø21.34'],
+          ['NPT 3/4"', '14 нит/дюйм', '23.2', 'Конич. 60° · 1:16 · Ø26.67'],
+          ['NPT 1"', '11.5 нит/дюйм', '29.2', 'Конич. 60° · 1:16 · Ø33.40'],
+          ['NPT 1 1/4"', '11.5 нит/дюйм', '38.0', 'Конич. 60° · 1:16 · Ø42.16'],
+          ['NPT 1 1/2"', '11.5 нит/дюйм', '44.0', 'Конич. 60° · 1:16 · Ø48.26'],
+          ['NPT 2"', '11.5 нит/дюйм', '56.0', 'Конич. 60° · 1:16 · Ø60.33'],
+          ['Rc 1/8"', '28 нит/дюйм', '8.4', 'BSPT 55° · 1:16 · Ø9.73'],
+          ['Rc 1/4"', '19 нит/дюйм', '11.2', 'BSPT 55° · 1:16 · Ø13.16'],
+          ['Rc 3/8"', '19 нит/дюйм', '14.75', 'BSPT 55° · 1:16 · Ø16.66'],
+          ['Rc 1/2"', '14 нит/дюйм', '18.25', 'BSPT 55° · 1:16 · Ø20.96'],
+          ['Rc 3/4"', '14 нит/дюйм', '23.75', 'BSPT 55° · 1:16 · Ø26.44'],
+          ['Rc 1"', '11 нит/дюйм', '30.0', 'BSPT 55° · 1:16 · Ø33.25']
         ],
         inch: [
           ['#4-40 UNC', '40 нит/дюйм', '2.3', 'Дюйм. крупная · Ø2.84'],
@@ -1779,9 +2041,12 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           ['1/2"-13 UNC', '13 нит/дюйм', '10.8', 'Дюйм. крупная · Ø12.70'],
           ['1/2"-20 UNF', '20 нит/дюйм', '11.5', 'Дюйм. мелкая · Ø12.70'],
           ['5/8"-11 UNC', '11 нит/дюйм', '13.5', 'Дюйм. крупная · Ø15.88'],
+          ['5/8"-18 UNF', '18 нит/дюйм', '14.5', 'Дюйм. мелкая · Ø15.88'],
           ['3/4"-10 UNC', '10 нит/дюйм', '16.5', 'Дюйм. крупная · Ø19.05'],
+          ['3/4"-16 UNF', '16 нит/дюйм', '17.5', 'Дюйм. мелкая · Ø19.05'],
           ['7/8"-9 UNC', '9 нит/дюйм', '19.5', 'Дюйм. крупная · Ø22.23'],
           ['1"-8 UNC', '8 нит/дюйм', '22.25', 'Дюйм. крупная · Ø25.40'],
+          ['1"-12 UNF', '12 нит/дюйм', '23.25', 'Дюйм. мелкая · Ø25.40'],
           ['1 1/4"-7 UNC', '7 нит/дюйм', '28.2', 'Дюйм. крупная · Ø31.75'],
           ['1 1/2"-6 UNC', '6 нит/дюйм', '34.0', 'Дюйм. крупная · Ø38.10'],
           ['2"-4.5 UNC', '4.5 нит/дюйм', '45.2', 'Дюйм. крупная · Ø50.80']
@@ -1808,13 +2073,13 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           ['Pg7', '20 нит/дюйм', '11.4', 'Сальник кабельный · Ø12.5'],
           ['Pg9', '18 нит/дюйм', '14.0', 'Сальник кабельный · Ø15.2'],
           ['Pg11', '18 нит/дюйм', '17.25', 'Сальник кабельный · Ø18.6'],
-          ['Pg13.5', '18 нит/дюйм', '19.0', 'Сальник кабельный · Ø20.4'],
+          ['Pg13.5', '18 нит/дюйм', '19.2', 'Сальник кабельный · Ø20.4'],
           ['Pg16', '18 нит/дюйм', '21.25', 'Сальник кабельный · Ø22.5'],
-          ['Pg21', '16 нит/дюйм', '26.75', 'Сальник кабельный · Ø28.3'],
+          ['Pg21', '16 нит/дюйм', '26.9', 'Сальник кабельный · Ø28.3'],
           ['Pg29', '16 нит/дюйм', '35.5', 'Сальник кабельный · Ø37.0'],
           ['Pg36', '16 нит/дюйм', '45.5', 'Сальник кабельный · Ø47.0'],
           ['Pg42', '16 нит/дюйм', '52.5', 'Сальник кабельный · Ø54.0'],
-          ['Pg48', '16 нит/дюйм', '57.75', 'Сальник кабельный · Ø59.3']
+          ['Pg48', '16 нит/дюйм', '57.9', 'Сальник кабельный · Ø59.3']
         ]
       };
 
@@ -1859,8 +2124,12 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           drawingMemory: null,
           drawingUncertainty: null,
           tol: { nom: 25, hole: 'H7', shaft: 'g6' },
+          tolMeasPart: 'hole',
+          tapsView: 'threads',
+          tapSelected: 'M8',
           tapTab: 'metric',
           tapQuery: '',
+          ext: { t: 1.5, thread: 'M6', mat: 'steel', tap: 'roll' },
           aiMessages: [],
           aiDraft: '',
           agentJournal: [], undoSnapshot: null, undoBase:null
@@ -4935,161 +5204,546 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         };
       }
 
-      function renderTolerances() {
-        const res = computeTolerance(state.tol.nom, state.tol.hole, state.tol.shaft);
-        const badge = document.getElementById('tol-fit-badge');
-        badge.textContent = res.fitType;
-        badge.className = 'chip ' + (res.fitType === 'С зазором' ? 'chip-ok' : (res.fitType === 'С натягом' ? 'chip-err' : ''));
-        document.getElementById('tol-band-label').textContent = 'Интервал ' + res.band[0] + '…' + res.band[1] + ' мм';
+      function fmtTolUm(v) {
+        const num = Math.abs(v) < 1e-9 ? 0 : v;
+        const txt = Math.abs(num % 1) > 1e-6 ? num.toFixed(1) : String(Math.round(num));
+        return (num > 0 ? '+' : '') + txt;
+      }
+      function fmtLimMm(nom, um) {
+        const val = nom + um / 1000;
+        return val.toFixed(Math.abs(um % 1) > 1e-6 ? 4 : 3);
+      }
+      function fmtMidMm(nom, loUm, hiUm) {
+        const midUm = (loUm + hiUm) / 2;
+        const dec = Math.abs((midUm * 10) % 10) > 1e-5 ? 4 : 3;
+        return (nom + midUm / 1000).toFixed(dec);
+      }
 
-        const sign = function (v) { return (v > 0 ? '+' : '') + fmt(v, 1); };
-        const dMax = res.nom + res.ES / 1000, dMin = res.nom + res.EI / 1000;
-        const sMaxD = res.nom + res.es / 1000, sMinD = res.nom + res.ei / 1000;
-        const signMm = function (um) { return (um > 0 ? '+' : '') + fmt(um / 1000, 3) + ' мм'; };
-        document.getElementById('tol-kpis').innerHTML =
-          '<div class="kpi-card"><div class="kpi-label">Отверстие / внутри ' + res.holeKey + '</div><div class="kpi-val" style="color:var(--cyan-hi);">' + sign(res.ES) + ' / ' + sign(res.EI) + ' мкм</div><div class="muted mono" style="font-size:11px;">' + fmt(dMin, 3) + ' … ' + fmt(dMax, 3) + ' мм (' + signMm(res.ES) + ' / ' + signMm(res.EI) + ')</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Вал / снаружи ' + res.shaftKey + '</div><div class="kpi-val" style="color:var(--amber);">' + sign(res.es) + ' / ' + sign(res.ei) + ' мкм</div><div class="muted mono" style="font-size:11px;">' + fmt(sMinD, 3) + ' … ' + fmt(sMaxD, 3) + ' мм (' + signMm(res.es) + ' / ' + signMm(res.ei) + ')</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Макс. зазор / мин. натяг</div><div class="kpi-val">' + sign(res.sMax) + ' мкм</div><div class="muted mono" style="font-size:11px;">' + signMm(res.sMax) + '</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Мин. зазор / макс. натяг</div><div class="kpi-val">' + sign(res.sMin) + ' мкм</div><div class="muted mono" style="font-size:11px;">' + signMm(res.sMin) + '</div></div>';
-        const vg = document.getElementById('tol-visual-guide');
-        if (vg) {
-          const it14 = computeTolerance(res.nom, 'H14', 'h14');
-          vg.innerHTML =
-            '<svg viewBox="0 0 460 112" style="width:100%;height:auto;display:block;background:#0f172a;border-radius:8px;margin-bottom:7px;" xmlns="http://www.w3.org/2000/svg">' +
-            '<rect x="14" y="20" width="128" height="72" rx="6" fill="rgba(56,189,248,.12)" stroke="#38bdf8" stroke-width="1.8"/>' +
-            '<line x1="22" y1="56" x2="134" y2="56" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 3"/>' +
-            '<text x="78" y="39" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">H (ВНУТРИ)</text>' +
-            '<text x="78" y="53" text-anchor="middle" fill="#e2e8f0" font-size="10">окно · отверстие</text>' +
-            '<text x="78" y="75" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="700">' + fmt(dMin, 2) + '…' + fmt(dMax, 2) + ' мм</text>' +
-            '<rect x="166" y="20" width="128" height="72" rx="6" fill="rgba(245,158,11,.12)" stroke="#f59e0b" stroke-width="1.8"/>' +
-            '<line x1="158" y1="56" x2="166" y2="56" stroke="#f59e0b" stroke-width="2"/><line x1="294" y1="56" x2="302" y2="56" stroke="#f59e0b" stroke-width="2"/>' +
-            '<text x="230" y="39" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="700">h (СНАРУЖИ)</text>' +
-            '<text x="230" y="53" text-anchor="middle" fill="#e2e8f0" font-size="10">короб · вал</text>' +
-            '<text x="230" y="75" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">' + fmt(sMinD, 2) + '…' + fmt(sMaxD, 2) + ' мм</text>' +
-            '<rect x="318" y="20" width="128" height="72" rx="6" fill="rgba(52,211,153,.10)" stroke="#34d399" stroke-width="1.6"/>' +
-            '<text x="382" y="39" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">±IT14/2 (ОСИ)</text>' +
-            '<text x="382" y="53" text-anchor="middle" fill="#e2e8f0" font-size="10">полки · межосевые</text>' +
-            '<text x="382" y="75" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="700">±' + fmt(it14.ES / 2000, 2) + ' мм</text>' +
-            '</svg>' +
-            '<div class="muted" style="font-size:11.5px;line-height:1.4;"><b>Запомнить просто:</b> большая буква (<b>H</b>) — размер внутри (в плюс, чтобы деталь влезла внутрь); маленькая буква (<b>h</b>) — габарит снаружи (в минус, чтобы короб влез в проём); чем <b>меньше цифра</b> (6, 7), тем точнее; <b>14</b> — обычная слесарка.</div>';
+      function renderTolMeasCheck(res) {
+        const measEl = document.getElementById('tol-meas');
+        const togEl = document.getElementById('tol-meas-toggle');
+        const outEl = document.getElementById('tol-meas-result');
+        if (!outEl) return;
+        const part = state.tolMeasPart === 'shaft' ? 'shaft' : 'hole';
+        const loUm = part === 'hole' ? res.EI : res.ei;
+        const hiUm = part === 'hole' ? res.ES : res.es;
+        const minMm = res.nom + loUm / 1000;
+        const maxMm = res.nom + hiUm / 1000;
+        const midMm = (minMm + maxMm) / 2;
+        if (togEl) {
+          togEl.textContent = part === 'hole' ? '📏 Отв.' : '📏 Вал';
+          togEl.style.color = part === 'hole' ? 'var(--cyan-hi)' : 'var(--amber)';
         }
-
-        const maxAbs = Math.max(30, Math.abs(res.ES), Math.abs(res.EI), Math.abs(res.es), Math.abs(res.ei)) * 1.25;
-        const vbW = 420, vbH = 220, y0 = 110, scY = 82 / maxAbs;
-        const toY = function (um) { return y0 - um * scY; };
-        const hTop = toY(res.ES), hBot = toY(res.EI), sTop = toY(res.es), sBot = toY(res.ei);
-        document.getElementById('tol-svg-wrap').innerHTML =
-          '<svg viewBox="0 0 ' + vbW + ' ' + vbH + '" xmlns="http://www.w3.org/2000/svg">' +
-          '<line x1="20" y1="' + y0 + '" x2="400" y2="' + y0 + '" stroke="#94a3b8" stroke-dasharray="5 4"/>' +
-          '<text x="24" y="' + (y0 - 5) + '" font-family="ui-monospace,monospace" font-size="11" fill="#94a3b8">0 (Ø' + res.nom + ')</text>' +
-          '<rect x="110" y="' + hTop.toFixed(1) + '" width="85" height="' + Math.max(4, hBot - hTop).toFixed(1) + '" rx="4" fill="rgba(56,189,248,.28)" stroke="#38bdf8" stroke-width="2"/>' +
-          '<text x="152" y="' + (hTop - 6).toFixed(1) + '" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#38bdf8">' + res.holeKey + '</text>' +
-          '<rect x="235" y="' + sTop.toFixed(1) + '" width="85" height="' + Math.max(4, sBot - sTop).toFixed(1) + '" rx="4" fill="rgba(245,158,11,.28)" stroke="#f59e0b" stroke-width="2"/>' +
-          '<text x="277" y="' + (sTop - 6).toFixed(1) + '" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#f59e0b">' + res.shaftKey + '</text></svg>';
-      }
-
-      const BUILTIN_STANDARDS = [
-        {
-          id: 'std-gost-25346',
-          title: 'H14, h14, ±IT14/2 (ГОСТ 25346 / ISO 286)',
-          tag: 'Лист и мехобработка',
-          preset: 'H14,h14',
-          body: 'Самая частая запись на российских чертежах коробов и деталей. Большая H — внутренние размеры (в плюс), маленькая h — наружные габариты (в минус), ±IT14/2 — полки и межосевые. Пример на 150 мм: h14 = 149…150 мм, H14 = 150…151 мм, ±IT14/2 = ±0.5 мм.'
-        },
-        {
-          id: 'std-ost-4g0',
-          title: 'ОСТ 4Г0.070.014 — Детали РЭА (общие ТТ)',
-          tag: 'Отраслевой ОСТ',
-          preset: 'H14,h14',
-          body: 'Общие технические требования для деталей радиоэлектронной аппаратуры (кожухи, шасси, платы, кронштейны): заусенцы, притупление острых кромок, радиусы гибки, чистота поверхности и неуказанные допуски (обычно 14-й квалитет, при сдаче в ОТК сверяйте нужный пункт по заводскому экземпляру ОСТ).'
-        },
-        {
-          id: 'std-iso-2768',
-          title: 'ГОСТ 30893.1 / ISO 2768-m (средний класс)',
-          tag: 'Листогиб / Лазер',
-          body: 'Симметричные общие допуски на все линейные размеры: 6–30 мм = ±0.2 мм · 30–120 мм = ±0.3 мм · 120–400 мм = ±0.5 мм · 400–1000 мм = ±0.8 мм · 1000–2000 мм = ±1.2 мм. Угол гиба (по короткой полке): 10–50 мм = ±30′ (±0.5°) · 50–120 мм = ±20′ (±0.33°) · 120–400 мм = ±10′.'
-        },
-        {
-          id: 'std-iso-13920',
-          title: 'ГОСТ ISO 13920 — Сварные кожухи и рамы',
-          tag: 'Сварка',
-          body: 'Допуски после сварки с учётом поводок. Класс B (стандартные кожухи/рамы): 30–400 мм = ±2 мм · 400–1000 мм = ±3 мм · 1000–2000 мм = ±4 мм · 2000–4000 мм = ±6 мм. Плоскостность (класс F): до 400 мм = 1.5 мм · до 1000 мм = 3 мм · до 2000 мм = 4.5 мм.'
-        },
-        {
-          id: 'std-ref-star',
-          title: '* Размеры для справок (ГОСТ 2.307)',
-          tag: 'Чтение чертежа',
-          body: 'Любой размер со звёздочкой (*) — справочный: он получается автоматически из остальных размеров детали и не контролируется ОТК по жёсткому допуску.'
-        }
-      ];
-      function loadUserStandards() {
-        try {
-          const raw = JSON.parse(StorageSafe.get('ceh_user_standards') || '[]');
-          return Array.isArray(raw) ? raw.filter(x => x && typeof x.title === 'string') : [];
-        } catch (e) { return []; }
-      }
-      function saveUserStandards(list) {
-        return StorageSafe.set('ceh_user_standards', JSON.stringify(list.slice(0, 30)));
-      }
-      function renderGostLibrary() {
-        const listEl = document.getElementById('gost-list');
-        if (!listEl) return;
-        const q = (document.getElementById('gost-search')?.value || '').trim().toLowerCase();
-        const userList = loadUserStandards();
-        const badge = document.getElementById('gost-count-badge');
-        if (badge) badge.textContent = userList.length ? ('База + ' + userList.length + ' своих') : 'База + свои';
-        const all = userList.map(u => ({ ...u, isUser: true })).concat(BUILTIN_STANDARDS);
-        const shown = all.filter(item => !q || (item.title + ' ' + (item.tag || '') + ' ' + (item.body || '')).toLowerCase().includes(q));
-        if (!shown.length) {
-          listEl.innerHTML = '<div class="muted" style="font-size:12px;">Ничего не найдено</div>';
+        if (measEl) measEl.placeholder = midMm.toFixed(3);
+        const raw = measEl ? String(measEl.value || '').trim().replace(',', '.') : '';
+        if (!raw) {
+          outEl.className = 'sc-chk-status';
+          outEl.textContent = '—';
+          outEl.title = 'Введите замер микрометром';
           return;
         }
-        listEl.innerHTML = shown.map(item => {
-          const preview = (item.body || '').length > 420 ? item.body.slice(0, 420) + '…' : (item.body || '');
-          return '<div style="background:var(--bg-input);border:1px solid var(--border);border-radius:9px;padding:9px 10px;">' +
-            '<div class="row-between" style="gap:6px;margin-bottom:4px;">' +
-              '<strong style="font-size:12.5px;color:var(--cyan-hi);">' + escapeHtml(item.title) + '</strong>' +
-              '<span class="chip" style="font-size:10px;">' + escapeHtml(item.tag || (item.isUser ? 'Мой файл' : 'ГОСТ')) + '</span>' +
+        const m = Number(raw);
+        if (!Number.isFinite(m)) {
+          outEl.className = 'sc-chk-status';
+          outEl.textContent = '—';
+          return;
+        }
+        if (m >= minMm - 1e-6 && m <= maxMm + 1e-6) {
+          const dMidUm = Math.round((m - midMm) * 1000);
+          outEl.className = 'sc-chk-status ok';
+          outEl.textContent = '✓ ГОДЕН';
+          outEl.title = dMidUm === 0 ? 'Точно в середину поля' : ((dMidUm > 0 ? '+' : '') + dMidUm + ' мкм от середины');
+          return;
+        }
+        if (m < minMm) {
+          const diffUm = Math.round((minMm - m) * 1000);
+          if (part === 'hole') {
+            outEl.className = 'sc-chk-status warn';
+            outEl.textContent = '⚠ −' + diffUm + ' мкм';
+            outEl.title = 'Меньше минимума — можно доработать (развернуть/расточить)';
+          } else {
+            outEl.className = 'sc-chk-status err';
+            outEl.textContent = '✕ БРАК (−' + diffUm + ')';
+            outEl.title = 'Вал прослаблен на ' + diffUm + ' мкм';
+          }
+          return;
+        }
+        const diffUm = Math.round((m - maxMm) * 1000);
+        if (part === 'shaft') {
+          outEl.className = 'sc-chk-status warn';
+          outEl.textContent = '⚠ +' + diffUm + ' мкм';
+          outEl.title = 'Больше максимума — можно доработать (проточить/шлифовать)';
+        } else {
+          outEl.className = 'sc-chk-status err';
+          outEl.textContent = '✕ БРАК (+' + diffUm + ')';
+          outEl.title = 'Отверстие прослаблено на ' + diffUm + ' мкм';
+        }
+      }
+
+      function renderTolerances() {
+        const res = computeTolerance(state.tol.nom, state.tol.hole, state.tol.shaft);
+        const nomTxt = fmt(res.nom, Math.abs(res.nom % 1) > 1e-6 ? 2 : 0);
+        const nomLbl = document.getElementById('tol-nom-lbl');
+        const hLbl = document.getElementById('tol-h-lbl');
+        const sLbl = document.getElementById('tol-s-lbl');
+        if (nomLbl) nomLbl.textContent = nomTxt;
+        if (hLbl) hLbl.textContent = res.holeKey;
+        if (sLbl) sLbl.textContent = res.shaftKey;
+
+        const kind = res.sMin >= 0 ? 'clear' : (res.sMax <= 0 ? 'inter' : 'trans');
+        const badge = document.getElementById('tol-fit-badge');
+        if (badge) {
+          badge.className = 'sc-fit-pill ' + kind;
+          badge.textContent = kind === 'clear' ? '✋ С зазором' : (kind === 'inter' ? '🔨 С натягом' : '⚖ Переходная');
+        }
+        const bandEl = document.getElementById('tol-band-label');
+        if (bandEl) bandEl.textContent = 'ISO 286 · ' + res.band[0] + '…' + res.band[1] + ' мм';
+
+        const curPreset = res.holeKey + ',' + res.shaftKey;
+        if (typeof document.querySelectorAll === 'function') {
+          document.querySelectorAll('[data-tol-preset]').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-tol-preset') === curPreset);
+          });
+        }
+
+        const signMmShort = function (um) { return (um > 0 ? '+' : '') + (Math.abs(um % 1) > 1e-6 ? (um / 1000).toFixed(4) : (um / 1000).toFixed(3)); };
+        const kpisEl = document.getElementById('tol-kpis');
+        if (kpisEl) {
+          kpisEl.innerHTML =
+            '<div class="sc-res-card hole">' +
+              '<div class="sc-res-head hole"><span>Отверстие · цель <b>' + fmtMidMm(res.nom, res.EI, res.ES) + '</b></span><strong>' + res.holeKey + '</strong></div>' +
+              '<div class="sc-res-range">' + fmtLimMm(res.nom, res.EI) + ' – ' + fmtLimMm(res.nom, res.ES) + '</div>' +
+              '<div class="sc-res-dev">' + fmtTolUm(res.ES) + ' / ' + fmtTolUm(res.EI) + ' мкм (' + signMmShort(res.ES) + ' / ' + signMmShort(res.EI) + ' мм)</div>' +
             '</div>' +
-            (preview ? '<div class="muted" style="font-size:11.5px;line-height:1.42;white-space:pre-wrap;">' + escapeHtml(preview) + '</div>' : '') +
-            '<div class="row-gap" style="flex-wrap:wrap;gap:6px;margin-top:6px;">' +
-              (item.preset ? '<button type="button" class="btn" data-tol-preset="' + escapeHtml(item.preset) + '" style="font-size:11px;padding:3px 8px;min-height:26px;">Подставить ' + escapeHtml(item.preset.replace(',', '/')) + '</button>' : '') +
-              (item.pdfDataUrl ? '<a class="btn btn-primary" href="' + item.pdfDataUrl + '" target="_blank" download="' + escapeHtml(item.fileName || 'standard.pdf') + '" style="font-size:11px;padding:3px 8px;min-height:26px;text-decoration:none;">Открыть PDF</a>' : '') +
-              (item.isUser ? '<button type="button" class="btn" data-gost-del="' + escapeHtml(item.id) + '" style="font-size:11px;padding:3px 8px;min-height:26px;color:#fca5a5;">Удалить</button>' : '') +
-            '</div></div>';
-        }).join('');
+            '<div class="sc-res-card shaft">' +
+              '<div class="sc-res-head shaft"><span>Вал · цель <b>' + fmtMidMm(res.nom, res.ei, res.es) + '</b></span><strong>' + res.shaftKey + '</strong></div>' +
+              '<div class="sc-res-range">' + fmtLimMm(res.nom, res.ei) + ' – ' + fmtLimMm(res.nom, res.es) + '</div>' +
+              '<div class="sc-res-dev">' + fmtTolUm(res.es) + ' / ' + fmtTolUm(res.ei) + ' мкм (' + signMmShort(res.es) + ' / ' + signMmShort(res.ei) + ' мм)</div>' +
+            '</div>';
+        }
+
+        // Compact 102×102 mating ring SVG (matching prototype)
+        const ringWrap = document.getElementById('tol-ring-wrap');
+        if (ringWrap) {
+          const ringColor = kind === 'clear' ? 'var(--green)' : (kind === 'inter' ? 'var(--red)' : 'var(--amber)');
+          const shaftR = kind === 'clear' ? 31 : (kind === 'inter' ? 40 : 36.5);
+          const gapDash = kind === 'clear' ? '<circle cx="50" cy="50" r="38" fill="none" stroke="var(--green)" stroke-dasharray="3 3" stroke-width="2"/>' : '';
+          ringWrap.innerHTML =
+            '<svg viewBox="0 0 100 100" width="102" height="102" role="img" aria-label="Схема сопряжения">' +
+              '<circle cx="50" cy="50" r="44" fill="none" stroke="var(--cyan-hi)" stroke-width="5" opacity="0.9"/>' +
+              gapDash +
+              '<circle cx="50" cy="50" r="' + shaftR + '" fill="rgba(245,158,11,.16)" stroke="var(--amber)" stroke-width="3.2"/>' +
+              '<text x="50" y="47" text-anchor="middle" fill="var(--amber)" font-size="9.5" font-weight="700">Вал ' + res.shaftKey + '</text>' +
+              '<text x="50" y="60" text-anchor="middle" fill="' + ringColor + '" font-size="9" font-weight="700">' + (kind === 'clear' ? 'зазор' : (kind === 'inter' ? 'натяг' : 'переход')) + '</text>' +
+            '</svg>';
+        }
+
+        // Compact horizontal tolerance-band bar SVG (360×56)
+        const svgWrap = document.getElementById('tol-svg-wrap');
+        if (svgWrap) {
+          const minUm = Math.min(0, res.ES, res.EI, res.es, res.ei);
+          const maxUm = Math.max(0, res.ES, res.EI, res.es, res.ei);
+          const span = Math.max(20, maxUm - minUm);
+          const padL = 32, padR = 32, plotW = 360 - padL - padR;
+          const xOf = function (um) { return padL + ((um - minUm) / span) * plotW; };
+          const x0 = xOf(0);
+          const hx1 = xOf(res.EI), hx2 = Math.max(hx1 + 6, xOf(res.ES));
+          const sx1 = xOf(res.ei), sx2 = Math.max(sx1 + 6, xOf(res.es));
+          const hMid = (hx1 + hx2) / 2, sMid = (sx1 + sx2) / 2;
+          svgWrap.innerHTML =
+            '<svg viewBox="0 0 360 56" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Поля допусков">' +
+              '<line x1="12" y1="26" x2="348" y2="26" stroke="var(--border)" stroke-width="1"/>' +
+              '<line x1="' + x0.toFixed(1) + '" y1="5" x2="' + x0.toFixed(1) + '" y2="46" stroke="var(--muted)" stroke-dasharray="3 2" stroke-width="1.2"/>' +
+              '<text x="' + x0.toFixed(1) + '" y="54" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="var(--muted)">0</text>' +
+              '<rect x="' + hx1.toFixed(1) + '" y="7" width="' + (hx2 - hx1).toFixed(1) + '" height="16" rx="4" fill="rgba(56,189,248,.24)" stroke="var(--cyan-hi)" stroke-width="1.5"/>' +
+              '<text x="' + Math.max(30, Math.min(330, hMid)).toFixed(1) + '" y="18.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="var(--cyan-hi)">' + res.holeKey + '</text>' +
+              '<rect x="' + sx1.toFixed(1) + '" y="29" width="' + (sx2 - sx1).toFixed(1) + '" height="16" rx="4" fill="rgba(245,158,11,.24)" stroke="var(--amber)" stroke-width="1.5"/>' +
+              '<text x="' + Math.max(30, Math.min(330, sMid)).toFixed(1) + '" y="40.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="var(--amber)">' + res.shaftKey + '</text>' +
+            '</svg>';
+        }
+
+        // Colored verdict box (matching prototype with accurate context)
+        const vEl = document.getElementById('tol-verdict');
+        if (vEl) {
+          vEl.className = 'sc-verdict ' + kind;
+          let title = '', desc = '';
+          if (kind === 'clear') {
+            if (res.holeKey === 'H14' && res.shaftKey === 'h14') title = 'Свободная · общие допуски (14-й квалитет)';
+            else if (res.sMin === 0) title = 'Плотная · сборка от руки без люфта';
+            else title = 'Зазор · сборка от руки (с маслом)';
+            desc = 'Smin = ' + fmtTolUm(res.sMin) + ' мкм · Smax = ' + fmtTolUm(res.sMax) + ' мкм (' + (res.sMin / 1000).toFixed(3) + ' — ' + (res.sMax / 1000).toFixed(3) + ' мм).';
+          } else if (kind === 'inter') {
+            const nMin = -res.sMax, nMax = -res.sMin;
+            title = (nMax >= 90 || res.shaftKey[0] === 's' || res.shaftKey[0] === 'u') ? 'Тяжёлый натяг · гидропресс / нагрев' : 'Натяг · запрессовка (пресс / нагрев)';
+            desc = 'Nmin = ' + fmtTolUm(nMin) + ' мкм · Nmax = ' + fmtTolUm(nMax) + ' мкм (' + (nMin / 1000).toFixed(3) + ' — ' + (nMax / 1000).toFixed(3) + ' мм).';
+          } else {
+            title = 'Переходная · сборка лёгким ударом';
+            desc = 'От натяга ' + fmtTolUm(-res.sMin) + ' до зазора ' + fmtTolUm(res.sMax) + ' мкм.';
+          }
+          vEl.innerHTML = '<div class="sc-verdict-title">' + escapeHtml(title) + '</div><div>' + escapeHtml(desc) + '</div>';
+        }
+        renderTolMeasCheck(res);
+      }
+
+      /* ---- Taps & Sheet-Metal Extrusion Engine ---- */
+      const TAP_STD_LABELS = {
+        metric: 'M (основная)',
+        fine: 'MF (мелкая)',
+        bsp: 'G (BSPP 55°)',
+        npt: 'NPT / Rc (конич.)',
+        inch: 'UNC / UNF (дюйм.)',
+        tr: 'Tr (трапец. 30°)',
+        pg: 'Pg (сальник 80°)'
+      };
+      const TAP_STD_SHORT = { metric: 'M', fine: 'MF', bsp: 'G', npt: 'NPT/Rc', inch: 'UNC/UNF', tr: 'Tr', pg: 'Pg' };
+      let lastTapRows = [];
+
+      function normalizeTapQuery(s) {
+        return String(s || '')
+          .trim()
+          .toLowerCase()
+          .replace(/тр/g, 'tr')
+          .replace(/пг/g, 'pg')
+          .replace(/м/g, 'm')
+          .replace(/г/g, 'g')
+          .replace(/,/g, '.')
+          .replace(/[×х]/g, 'x')
+          .replace(/\s+/g, ' ');
+      }
+
+      function parseThreadMeta(row, tabKey) {
+        const name = String(row[0] || '');
+        const pitchRaw = String(row[1] || '');
+        const drill = Number(row[2]) || 0;
+        const note = String(row[3] || '');
+        const isTpi = /нит/i.test(pitchRaw);
+        let pitchMm = 0, pitchLabel = '';
+        if (isTpi) {
+          const tpi = parseFloat(pitchRaw) || 0;
+          pitchMm = tpi > 0 ? 25.4 / tpi : 0;
+          pitchLabel = tpi + ' нит/дюйм (' + fmt(pitchMm, 2) + ' мм)';
+        } else {
+          pitchMm = parseFloat(pitchRaw) || 0;
+          pitchLabel = pitchRaw + ' мм';
+        }
+        let angle = 60, h1K = 0.5413, std = 'ISO 60° · метрическая', kind = 'metric';
+        if (/^Rc\b/i.test(name)) {
+          angle = 55; h1K = 0.6403; std = 'BSPT 55° (ГОСТ 6211) · конус 1:16'; kind = 'bspt';
+        } else if (tabKey === 'npt' || /^NPT\b/i.test(name)) {
+          angle = 60; h1K = 0.5413; std = 'NPT 60° · конус 1:16'; kind = 'npt';
+        } else if (tabKey === 'bsp' || /^G\s/i.test(name)) {
+          angle = 55; h1K = 0.6403; std = 'BSPP 55° · цилиндрическая'; kind = 'bsp';
+        } else if (tabKey === 'tr' || /^Tr/i.test(name)) {
+          angle = 30; h1K = 0.5000; std = 'Tr 30° · трапецеидальная'; kind = 'tr';
+        } else if (tabKey === 'pg' || /^Pg/i.test(name)) {
+          angle = 80; h1K = 0.5000; std = 'Pg 80° · DIN 40430'; kind = 'pg';
+        } else if (tabKey === 'inch' || /UN[CF]/i.test(name)) {
+          angle = 60; h1K = 0.5413; std = 'UNC/UNF 60° · дюймовая'; kind = 'inch';
+        }
+        const h1Mm = pitchMm * h1K;
+        const rollMatch = note.match(/раскат\.\s*Ø([\d.]+)/i);
+        const mNum = name.match(/^M(\d+(?:\.\d+)?)/i) || name.match(/^Tr(\d+(?:\.\d+)?)/i);
+        let outerMm = mNum ? Number(mNum[1]) : 0;
+        if (!outerMm) {
+          const noteNoRoll = note.replace(/раскат\.\s*Ø[\d.]+/ig, '');
+          const outerMatch = noteNoRoll.match(/Ø([\d.]+)/);
+          if (outerMatch) outerMm = Number(outerMatch[1]);
+        }
+        return {
+          name, drill, rollDrill: rollMatch ? rollMatch[1] : '',
+          outerMm, pitchMm, pitchLabel, h1Mm, angle, std, kind, note
+        };
+      }
+
+      function buildThreadProfileSvg(meta) {
+        const x0 = 32, p = 112, yTop = 32, yBot = meta.kind === 'pg' ? 66 : 74;
+        let d = 'M ' + x0 + ' 96 L ' + x0 + ' ' + yBot;
+        for (let i = 0; i < 2; i++) {
+          const sx = x0 + i * p;
+          if (meta.kind === 'tr') {
+            d += ' L ' + (sx + 18) + ' ' + yBot + ' L ' + (sx + 27) + ' ' + yTop + ' L ' + (sx + p - 27) + ' ' + yTop + ' L ' + (sx + p - 18) + ' ' + yBot;
+          } else if (meta.kind === 'bsp' || meta.kind === 'bspt') {
+            d += ' L ' + (sx + 14) + ' ' + yBot + ' L ' + (sx + 34) + ' ' + (yTop + 7) +
+              ' Q ' + (sx + p / 2) + ' ' + (yTop - 5) + ' ' + (sx + p - 34) + ' ' + (yTop + 7) +
+              ' L ' + (sx + p - 14) + ' ' + yBot;
+          } else if (meta.kind === 'pg') {
+            d += ' L ' + (sx + 12) + ' ' + yBot + ' L ' + (sx + 44) + ' ' + (yTop + 6) +
+              ' Q ' + (sx + p / 2) + ' ' + (yTop - 3) + ' ' + (sx + p - 44) + ' ' + (yTop + 6) +
+              ' L ' + (sx + p - 12) + ' ' + yBot;
+          } else {
+            // 60° ISO / UNC / NPT
+            d += ' L ' + (sx + 18) + ' ' + yBot + ' L ' + (sx + 44) + ' ' + yTop + ' L ' + (sx + p - 44) + ' ' + yTop + ' L ' + (sx + p - 18) + ' ' + yBot;
+          }
+        }
+        d += ' L ' + (x0 + 2 * p + 18) + ' ' + yBot + ' L ' + (x0 + 2 * p + 18) + ' 96 Z';
+        const c1 = x0 + p / 2, c2 = x0 + p * 1.5;
+        const drillStr = fmt(meta.drill, meta.drill % 1 === 0 ? 1 : (Math.round(meta.drill * 100) % 10 !== 0 ? 2 : 1));
+        const drillLine = 'Ø сверла = ' + drillStr + ' мм' + (meta.rollDrill ? ' · раскат. Ø' + meta.rollDrill : '');
+        const outerLine = meta.outerMm ? ('D = ' + fmt(meta.outerMm, 2) + ' мм') : meta.name;
+        return '<svg viewBox="0 0 320 108" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Профиль резьбы">' +
+          '<path d="' + d + '" fill="rgba(56,189,248,.16)" stroke="var(--cyan-hi)" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '<line x1="20" y1="' + yTop + '" x2="302" y2="' + yTop + '" stroke="var(--cyan-hi)" stroke-dasharray="4 3" stroke-width="1" opacity="0.78"/>' +
+          '<line x1="20" y1="' + yBot + '" x2="302" y2="' + yBot + '" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.1"/>' +
+          '<line x1="' + c1 + '" y1="16" x2="' + c2 + '" y2="16" stroke="var(--green)" stroke-width="1.3"/>' +
+          '<line x1="' + c1 + '" y1="12" x2="' + c1 + '" y2="' + yTop + '" stroke="var(--green)" stroke-width="1"/>' +
+          '<line x1="' + c2 + '" y1="12" x2="' + c2 + '" y2="' + yTop + '" stroke="var(--green)" stroke-width="1"/>' +
+          '<text x="' + ((c1 + c2) / 2) + '" y="12" text-anchor="middle" fill="var(--green)" font-family="ui-monospace,monospace" font-size="10" font-weight="700">Шаг P = ' + fmt(meta.pitchMm, 2) + ' мм</text>' +
+          '<text x="20" y="' + (yTop - 5) + '" fill="var(--cyan-hi)" font-size="9" font-weight="700">' + escapeHtml(outerLine) + '</text>' +
+          '<text x="153" y="88" text-anchor="middle" fill="var(--amber)" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">' + escapeHtml(drillLine) + '</text>' +
+          '<text x="296" y="' + ((yTop + yBot) / 2 + 3).toFixed(1) + '" fill="var(--text)" font-size="9.5" font-weight="700" text-anchor="end">H₁</text>' +
+          '<text x="144" y="65" text-anchor="middle" fill="#f472b6" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">' + meta.angle + '°</text>' +
+        '</svg>';
+      }
+
+      function renderTapProfile(row, tabKey) {
+        const card = document.getElementById('tap-profile-card');
+        if (!card) return;
+        if (!row) { card.hidden = true; return; }
+        card.hidden = false;
+        const m = parseThreadMeta(row, tabKey);
+        card.innerHTML =
+          '<div class="sc-prof-head">' +
+            '<strong>' + escapeHtml(m.name + ' · ' + m.std) + '</strong>' +
+            '<span class="mono">P = ' + escapeHtml(m.pitchLabel) + ' · H₁ = ' + fmt(m.h1Mm, 2) + ' мм</span>' +
+          '</div>' +
+          buildThreadProfileSvg(m);
+      }
+
+      function syncTapsSubView() {
+        const v = state.tapsView === 'extrusion' ? 'extrusion' : 'threads';
+        const pTh = document.getElementById('taps-panel-threads');
+        const pEx = document.getElementById('taps-panel-extrusion');
+        if (pTh) pTh.hidden = (v !== 'threads');
+        if (pEx) pEx.hidden = (v !== 'extrusion');
+        if (typeof document.querySelectorAll === 'function') {
+          document.querySelectorAll('[data-taps-view]').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-taps-view') === v);
+          });
+        }
       }
 
       function renderTaps() {
-        const q = (state.tapQuery || '').trim().toLowerCase();
-        const curList = TAP_TABLES[state.tapTab] || TAP_TABLES.metric;
-        let rows;
+        const rawQ = (state.tapQuery || '').trim();
+        const q = normalizeTapQuery(rawQ);
+        const curTab = TAP_TABLES[state.tapTab] ? state.tapTab : 'metric';
+        const curList = TAP_TABLES[curTab] || TAP_TABLES.metric;
+        let items;
         if (!q) {
-          rows = curList.map(function (r) { return r; });
+          items = curList.map(function (r) { return { row: r, tab: curTab, badge: '' }; });
         } else {
-          // Global search across all thread standards (active tab first)
-          const labels = { metric:'M', fine:'MF', bsp:'G', npt:'NPT/R', inch:'UNC/UNF', tr:'Tr', pg:'Pg' };
-          rows = [];
-          const order = [state.tapTab].concat(Object.keys(TAP_TABLES).filter(function (k) { return k !== state.tapTab; }));
+          // Normalized global search across all 7 thread standards (active tab first)
+          items = [];
+          const order = [curTab].concat(Object.keys(TAP_TABLES).filter(function (k) { return k !== curTab; }));
           order.forEach(function (k) {
             (TAP_TABLES[k] || []).forEach(function (r) {
-              if (r.join(' ').toLowerCase().indexOf(q) >= 0) {
-                rows.push(k === state.tapTab ? r : [r[0], r[1], r[2], '[' + (labels[k] || k) + '] ' + r[3]]);
+              const hay = normalizeTapQuery(r.join(' '));
+              if (hay.indexOf(q) >= 0) {
+                items.push({ row: r, tab: k, badge: k === curTab ? '' : '[' + (TAP_STD_SHORT[k] || k) + '] ' });
               }
             });
           });
         }
-        document.getElementById('tap-tbody').innerHTML = rows.length
-          ? rows.map(function (r) {
-              return '<tr><td class="mono" style="font-weight:700;color:var(--cyan-hi);">' + escapeHtml(r[0]) + '</td><td class="mono">' + escapeHtml(r[1]) + '</td><td class="mono" style="font-weight:700;color:var(--amber);">Ø ' + escapeHtml(r[2]) + '</td><td class="muted">' + escapeHtml(r[3]) + '</td></tr>';
-            }).join('')
-          : '<tr><td colspan="4" class="muted">Ничего не найдено</td></tr>';
-        const cdEl = document.getElementById('tap-custom-d'), cpEl = document.getElementById('tap-custom-p'), coEl = document.getElementById('tap-custom-out');
-        if (cdEl && cpEl && coEl) {
-          const cd = Number(cdEl.value) || 0, cp = Number(cpEl.value) || 0;
-          coEl.textContent = (cd > cp && cp > 0)
-            ? 'Режущий метчик: Ø ' + fmt(cd - cp, 2) + ' мм · Раскатник: Ø ' + fmt(cd - cp * 0.45, 2) + ' мм'
-            : 'Введите диаметр больше шага';
+        lastTapRows = items;
+
+        // Update dropdown label, active option & search clear button (guarded for Node vm test mock DOM)
+        const ddFull = {
+          metric: 'Метрическая основная',
+          fine: 'Метрическая мелкая',
+          bsp: 'Трубная цилиндрическая G',
+          npt: 'Трубная коническая NPT / R',
+          inch: 'Дюймовая UNC / UNF',
+          tr: 'Трапецеидальная Tr',
+          pg: 'Кабельная сальниковая Pg'
+        };
+        const ddLbl = document.getElementById('tap-dd-label');
+        if (ddLbl && typeof ddLbl.textContent !== 'undefined') {
+          ddLbl.textContent = q ? ('Все стандарты (' + items.length + ')') : (ddFull[curTab] || TAP_STD_LABELS[curTab] || curTab);
+        }
+        const clearBtn = document.getElementById('tap-search-clear');
+        if (clearBtn) clearBtn.hidden = !rawQ;
+        if (typeof document.querySelectorAll === 'function') {
+          document.querySelectorAll('[data-taptab]').forEach(function (b) {
+            b.classList.toggle('active', !q && b.getAttribute('data-taptab') === curTab);
+          });
+        }
+
+        let selIdx = items.findIndex(function (it) { return it.row[0] === state.tapSelected; });
+        if (selIdx < 0 && items.length) {
+          selIdx = 0;
+          state.tapSelected = items[0].row[0];
+        }
+
+        const tbody = document.getElementById('tap-tbody');
+        if (tbody) {
+          tbody.innerHTML = items.length
+            ? items.map(function (it, i) {
+                const r = it.row;
+                return '<tr data-tap-row="' + i + '"' + (i === selIdx ? ' class="sc-row-sel"' : '') + '>' +
+                  '<td class="mono" style="font-weight:700;color:var(--cyan-hi);">' + escapeHtml(r[0]) + '</td>' +
+                  '<td class="mono">' + escapeHtml(r[1]) + '</td>' +
+                  '<td class="mono" style="font-weight:700;color:var(--amber);">Ø' + escapeHtml(r[2]) + '</td>' +
+                  '<td class="muted" style="font-size:11.5px;">' + escapeHtml(it.badge + r[3]) + '</td></tr>';
+              }).join('')
+            : '<tr><td colspan="4" class="muted" style="text-align:center;padding:14px;">Ничего не найдено</td></tr>';
+        }
+        if (selIdx >= 0 && items[selIdx]) renderTapProfile(items[selIdx].row, items[selIdx].tab);
+        else renderTapProfile(null, curTab);
+      }
+
+      /* ---- Sheet-Metal Extrusion / Collar (DIN 7952 / TRUMPF volume conservation) ---- */
+      const EXT_THREADS = {
+        M3:  { D: 3,  P: 0.5,  cut: 2.5,  roll: 2.78 },
+        M4:  { D: 4,  P: 0.7,  cut: 3.3,  roll: 3.68 },
+        M5:  { D: 5,  P: 0.8,  cut: 4.2,  roll: 4.65 },
+        M6:  { D: 6,  P: 1.0,  cut: 5.0,  roll: 5.55 },
+        M8:  { D: 8,  P: 1.25, cut: 6.8,  roll: 7.45 },
+        M10: { D: 10, P: 1.5,  cut: 8.5,  roll: 9.32 },
+        M12: { D: 12, P: 1.75, cut: 10.2, roll: 11.20 }
+      };
+      const EXT_MATERIALS = {
+        steel:     { label: 'Сталь',    hTargetK: 2.00, kMax: 2.00, tWallK: 0.60 },
+        stainless: { label: 'Нерж. 304', hTargetK: 1.75, kMax: 1.75, tWallK: 0.62 },
+        aluminum:  { label: 'Алюминий', hTargetK: 1.65, kMax: 1.65, tWallK: 0.65 }
+      };
+
+      function computeExtrusion(ext) {
+        const cfg = Object.assign({ t: 1.5, thread: 'M6', mat: 'steel', tap: 'roll' }, ext || {});
+        const th = EXT_THREADS[cfg.thread] || EXT_THREADS.M6;
+        const mat = EXT_MATERIALS[cfg.mat] || EXT_MATERIALS.steel;
+        const t = Math.max(0.5, Math.min(5.0, Number(cfg.t) || 1.5));
+        const dIn = cfg.tap === 'cut' ? th.cut : th.roll;
+        const tWall = mat.tWallK * t;
+        const dOut = dIn + 2 * tWall;
+        const d0VolSq = dOut * dOut - mat.hTargetK * (dOut * dOut - dIn * dIn);
+        const d0Vol = d0VolSq > 0.25 ? Math.sqrt(d0VolSq) : 0.5;
+        const d0Crack = dIn / mat.kMax;
+        const d0PunchMin = t < dIn * 0.85 ? Math.max(1.0, 0.85 * t) : 1.0;
+        const d0Max = Math.max(1.0, dIn - 0.5);
+        const d0 = Math.round(Math.min(d0Max, Math.max(d0Vol, d0Crack, d0PunchMin)) * 10) / 10;
+        const h = t * (dOut * dOut - d0 * d0) / (dOut * dOut - dIn * dIn);
+        const turns = h / th.P;
+        const K = dIn / d0;
+        const minEdge = Math.max(1.5 * dOut, dOut / 2 + 3 * t);
+        const directTurns = t / th.P;
+        return {
+          t, thread: cfg.thread, P: th.P, matKey: cfg.mat, matLabel: mat.label,
+          tap: cfg.tap === 'cut' ? 'cut' : 'roll',
+          d0, dIn, tWall, dOut, h, turns, K, kMax: mat.kMax, minEdge, directTurns,
+          noExtrusionNeeded: directTurns >= 3.0,
+          lowTurns: turns < 2.0,
+          crackRisk: K > mat.kMax + 0.05
+        };
+      }
+
+      function buildExtrusionSvg(r) {
+        const sX = Math.min(8.5, 118 / Math.max(r.dOut, 4));
+        const sY = Math.min(12.0, 48 / Math.max(r.h, 2));
+        const tPx = Math.max(8, Math.min(18, r.t * sY));
+        const hPx = Math.max(tPx + 14, Math.min(48, r.h * sY));
+        const dInPx = Math.max(36, Math.min(104, r.dIn * sX));
+        const tWallPx = Math.max(5.5, Math.min(13, r.tWall * sX));
+        const d0Px = Math.max(12, dInPx * (r.d0 / r.dIn));
+
+        const cx = 148;
+        const ri = dInPx / 2, ro = ri + tWallPx, r0 = d0Px / 2;
+        const yBot = 78;
+        const yTopSheet = yBot - tPx;
+        const yTopCollar = yBot - hPx;
+        const rFil = Math.min(tPx * 0.85, 8);
+        const rOutFil = Math.min(tPx * 1.05, 11);
+        const halfW = Math.min(126, Math.max(ro + 28, 92));
+
+        const leftWall = 'M ' + (cx - halfW) + ' ' + yTopSheet.toFixed(1) +
+          ' L ' + (cx - ro - rFil).toFixed(1) + ' ' + yTopSheet.toFixed(1) +
+          ' Q ' + (cx - ro).toFixed(1) + ' ' + yTopSheet.toFixed(1) + ' ' + (cx - ro).toFixed(1) + ' ' + (yTopSheet - rFil).toFixed(1) +
+          ' L ' + (cx - ro).toFixed(1) + ' ' + yTopCollar.toFixed(1) +
+          ' L ' + (cx - ri).toFixed(1) + ' ' + yTopCollar.toFixed(1) +
+          ' L ' + (cx - ri).toFixed(1) + ' ' + (yBot - rOutFil).toFixed(1) +
+          ' Q ' + (cx - ri).toFixed(1) + ' ' + yBot + ' ' + (cx - ri - rOutFil).toFixed(1) + ' ' + yBot +
+          ' L ' + (cx - halfW) + ' ' + yBot + ' Z';
+        const rightWall = 'M ' + (cx + halfW) + ' ' + yTopSheet.toFixed(1) +
+          ' L ' + (cx + ro + rFil).toFixed(1) + ' ' + yTopSheet.toFixed(1) +
+          ' Q ' + (cx + ro).toFixed(1) + ' ' + yTopSheet.toFixed(1) + ' ' + (cx + ro).toFixed(1) + ' ' + (yTopSheet - rFil).toFixed(1) +
+          ' L ' + (cx + ro).toFixed(1) + ' ' + yTopCollar.toFixed(1) +
+          ' L ' + (cx + ri).toFixed(1) + ' ' + yTopCollar.toFixed(1) +
+          ' L ' + (cx + ri).toFixed(1) + ' ' + (yBot - rOutFil).toFixed(1) +
+          ' Q ' + (cx + ri).toFixed(1) + ' ' + yBot + ' ' + (cx + ri + rOutFil).toFixed(1) + ' ' + yBot +
+          ' L ' + (cx + halfW) + ' ' + yBot + ' Z';
+
+        const hLineX = cx + ro + 12;
+        const hTextY = Math.min(yTopSheet - 14, (yTopCollar + yTopSheet) / 2);
+
+        return '<svg viewBox="0 0 320 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема вытяжки в листе">' +
+          '<line x1="' + cx + '" y1="6" x2="' + cx + '" y2="106" stroke="var(--cyan-hi)" stroke-dasharray="3 3" stroke-width="0.9" opacity="0.45"/>' +
+          '<path d="' + leftWall + '" fill="rgba(56,189,248,.22)" stroke="var(--cyan-hi)" stroke-width="1.5" stroke-linejoin="round"/>' +
+          '<path d="' + rightWall + '" fill="rgba(56,189,248,.22)" stroke="var(--cyan-hi)" stroke-width="1.5" stroke-linejoin="round"/>' +
+          // Inner bore d_in dim above collar
+          '<line x1="' + (cx - ri).toFixed(1) + '" y1="' + (yTopCollar - 8).toFixed(1) + '" x2="' + (cx + ri).toFixed(1) + '" y2="' + (yTopCollar - 8).toFixed(1) + '" stroke="var(--text)" stroke-width="1.2"/>' +
+          '<line x1="' + (cx - ri).toFixed(1) + '" y1="' + (yTopCollar - 11).toFixed(1) + '" x2="' + (cx - ri).toFixed(1) + '" y2="' + (yTopCollar - 1).toFixed(1) + '" stroke="var(--text)" stroke-width="0.9" opacity="0.7"/>' +
+          '<line x1="' + (cx + ri).toFixed(1) + '" y1="' + (yTopCollar - 11).toFixed(1) + '" x2="' + (cx + ri).toFixed(1) + '" y2="' + (yTopCollar - 1).toFixed(1) + '" stroke="var(--text)" stroke-width="0.9" opacity="0.7"/>' +
+          '<text x="' + cx + '" y="' + (yTopCollar - 13).toFixed(1) + '" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="var(--text)">dвн Ø' + fmt(r.dIn, 2) + '</text>' +
+          // Pilot hole d0 dashed amber projection
+          '<line x1="' + (cx - r0).toFixed(1) + '" y1="' + (yTopSheet - 2).toFixed(1) + '" x2="' + (cx - r0).toFixed(1) + '" y2="90" stroke="var(--amber)" stroke-dasharray="2.5 2" stroke-width="1.2"/>' +
+          '<line x1="' + (cx + r0).toFixed(1) + '" y1="' + (yTopSheet - 2).toFixed(1) + '" x2="' + (cx + r0).toFixed(1) + '" y2="90" stroke="var(--amber)" stroke-dasharray="2.5 2" stroke-width="1.2"/>' +
+          '<line x1="' + (cx - r0).toFixed(1) + '" y1="88" x2="' + (cx + r0).toFixed(1) + '" y2="88" stroke="var(--amber)" stroke-width="1.4"/>' +
+          '<text x="' + cx + '" y="103" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="var(--amber)">d₀ = Ø' + fmt(r.d0, 1) + ' (до вытяжки)</text>' +
+          // Height h green vertical bar (text cleanly above right sheet flange)
+          '<line x1="' + (cx + ro + 2).toFixed(1) + '" y1="' + yTopCollar.toFixed(1) + '" x2="' + (hLineX + 3).toFixed(1) + '" y2="' + yTopCollar.toFixed(1) + '" stroke="var(--green)" stroke-width="0.9" stroke-dasharray="2 2"/>' +
+          '<line x1="' + hLineX.toFixed(1) + '" y1="' + yTopCollar.toFixed(1) + '" x2="' + hLineX.toFixed(1) + '" y2="' + yBot + '" stroke="var(--green)" stroke-width="1.4"/>' +
+          '<text x="' + (hLineX + 6).toFixed(1) + '" y="' + (hTextY - 1).toFixed(1) + '" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="var(--green)">h≈' + fmt(r.h, 1) + '</text>' +
+          '<text x="' + (hLineX + 6).toFixed(1) + '" y="' + (hTextY + 10).toFixed(1) + '" font-size="9" fill="var(--muted)">' + fmt(r.turns, 1) + ' вит.</text>' +
+          // Sheet thickness t label on left
+          '<text x="' + (cx - halfW + 4) + '" y="' + (yTopSheet - 6).toFixed(1) + '" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="var(--muted)">t = ' + fmt(r.t, 1) + ' мм</text>' +
+        '</svg>';
+      }
+
+      function renderExtrusion() {
+        const cfg = Object.assign({ t: 1.5, thread: 'M6', mat: 'steel', tap: 'roll' }, state.ext);
+        state.ext = cfg;
+        if (typeof document.querySelectorAll === 'function') {
+          document.querySelectorAll('[data-ext-t]').forEach(function (b) { b.classList.toggle('active', Math.abs(Number(b.getAttribute('data-ext-t')) - Number(cfg.t)) < 1e-4); });
+          document.querySelectorAll('[data-ext-thread]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-ext-thread') === cfg.thread); });
+          document.querySelectorAll('[data-ext-mat]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-ext-mat') === cfg.mat); });
+          document.querySelectorAll('[data-ext-tap]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-ext-tap') === cfg.tap); });
+        }
+        const th = EXT_THREADS[cfg.thread] || EXT_THREADS.M6;
+        const r = computeExtrusion(cfg);
+        const svgEl = document.getElementById('ext-svg-wrap');
+        if (svgEl) svgEl.innerHTML = buildExtrusionSvg(r);
+
+        const card = document.getElementById('ext-res-card');
+        if (card) {
+          const rEntry = Math.max(0.3, Math.round(r.t * 5) / 10);
+          let toolKind = 'КРП / пуансон + матрица';
+          if (r.matKey === 'stainless') toolKind = 'усил. полиров. пуансон + смазка';
+          else if (r.matKey === 'aluminum') toolKind = 'полиров. пуансон + матрица';
+          else if (r.t >= 1.5 || th.D >= 8) toolKind = 'усиленный пуансон + матрица';
+          const toolTxt = 'Оснастка: пуансон Ø' + fmt(r.dIn, r.dIn % 1 ? 2 : 1) + ' · матрица Ø' + fmt(r.dOut, 1) + ' (R' + fmt(rEntry, 1) + ') · ' + toolKind;
+
+          let footCls = 'ok', footTxt = 'Отступ до края/гиба ≥ ' + fmt(r.minEdge, 1) + ' мм · K=' + fmt(r.K, 2);
+          if (r.crackRisk) {
+            footCls = 'err';
+            footTxt = '⚠ Риск трещин: K=' + fmt(r.K, 2) + ' > ' + fmt(r.kMax, 2) + ' для «' + r.matLabel + '». Возьмите лист толще.';
+          } else if (r.lowTurns) {
+            footCls = 'warn';
+            footTxt = '⚠ Мало витков (' + fmt(r.turns, 1) + ' < 2.0) — лучше лист толще или гайка-заклёпка.';
+          } else if (r.noExtrusionNeeded) {
+            footCls = 'info';
+            footTxt = 'ℹ Вытяжка не обязательна: в t=' + fmt(r.t, 1) + ' мм войдёт ≈' + fmt(r.directTurns, 1) + ' вит. напрямую.';
+          }
+          card.innerHTML =
+            '<div class="sc-ext-head">' +
+              '<span class="sc-ext-title mono">' + escapeHtml(r.thread) + '×' + r.P + '</span>' +
+              '<span class="sc-ext-badge">Лист t = ' + fmt(r.t, 1) + ' мм · ' + escapeHtml(r.matLabel) + '</span>' +
+            '</div>' +
+            '<div class="sc-ext-kpis">' +
+              '<div class="sc-ext-kpi"><div class="sc-ext-kpi-lbl">Отверстие до вытяжки d₀</div><div class="sc-ext-kpi-val amber">Ø' + fmt(r.d0, 1) + ' мм</div><div class="sc-ext-kpi-sub">±0.1 мм · лазер / сверло</div></div>' +
+              '<div class="sc-ext-kpi"><div class="sc-ext-kpi-lbl">Высота горловины h</div><div class="sc-ext-kpi-val green">≈ ' + fmt(r.h, 1) + ' мм</div><div class="sc-ext-kpi-sub">' + fmt(r.turns, 1) + ' витка · стенка ' + fmt(r.tWall, 2) + '</div></div>' +
+              '<div class="sc-ext-kpi' + (r.tap === 'cut' ? ' kpi-act' : '') + '"><div class="sc-ext-kpi-lbl">Отв. под режущий</div><div class="sc-ext-kpi-val cyan">Ø' + fmt(th.cut, th.cut % 1 ? 2 : 1) + ' мм</div><div class="sc-ext-kpi-sub">после вытяжки (dвн)</div></div>' +
+              '<div class="sc-ext-kpi' + (r.tap === 'roll' ? ' kpi-act' : '') + '"><div class="sc-ext-kpi-lbl">Отв. под раскатной</div><div class="sc-ext-kpi-val">Ø' + fmt(th.roll, 2) + ' мм</div><div class="sc-ext-kpi-sub">после вытяжки · без стружки</div></div>' +
+            '</div>' +
+            '<div class="sc-ext-foot" style="color:var(--text);">' + escapeHtml(toolTxt) + '</div>' +
+            '<div class="sc-ext-foot ' + footCls + '" style="margin-top:3px;">' + escapeHtml(footTxt) + '</div>';
         }
       }
 
@@ -7177,8 +7831,8 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         document.getElementById('ai-context-strip').textContent =
           savedCad?.prepared ? 'CAD: t='+fmt(savedCad.prepared.plan.t)+' · L='+fmt(savedCad.prepared.blank.length)+' мм · гибов '+(savedCad.summary?.bendCount??'—')+' · предварительно' : pDef.label + ' · t=' + state.thickness + ' · R=' + state.radius + ' · L=' + fmt(fp.flatLength) + ' мм' + (state.photoDataUrl ? ' · Фото ✓' : '');
 
-        if (state.activeTab === 'tolerances') { renderTolerances(); renderGostLibrary(); }
-        if (state.activeTab === 'taps') renderTaps();
+        if (state.activeTab === 'tolerances') renderTolerances();
+        if (state.activeTab === 'taps') { syncTapsSubView(); renderTaps(); renderExtrusion(); }
       }
 
       /* ================= 11. PROJECTS STORAGE ================= */
@@ -8620,6 +9274,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         });
         ['thickness', 'radius', 'kfactor', 'part-width', 'tol-nom'].forEach(function (id) {
           document.getElementById(id).addEventListener('input', function (e) {
+            if (id === 'tol-nom' && String(e.target.value || '').trim() === '') return;
             const v = Number(e.target.value);
             if (!Number.isFinite(v)) return;
             if(currentDrawingGeometry()&&id!=='tol-nom')return;
@@ -8627,7 +9282,16 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             if (id === 'radius') state.radius = Math.max(0, v);
             if (id === 'kfactor') {state.kfactor=Math.max(0.05,Math.min(0.8,v));state.manualK=state.kfactor;state.kMode='manual';state.kCalibration=null;state.kUserSet=true;}
             if (id === 'part-width') state.partWidth = Math.max(10, v);
-            if (id === 'tol-nom') state.tol.nom = Math.max(1, Math.min(500, v));
+            if (id === 'tol-nom') {
+              const clamped = Math.max(1, Math.min(500, v));
+              if (clamped !== state.tol.nom) {
+                const measEl = document.getElementById('tol-meas');
+                if (measEl) measEl.value = '';
+              }
+              state.tol.nom = clamped;
+              renderTolerances();
+              return;
+            }
             renderAll();
           });
         });
@@ -8744,6 +9408,10 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         // Tolerances & Taps
         document.getElementById('tol-hole').addEventListener('change', function (e) { state.tol.hole = e.target.value; renderTolerances(); });
         document.getElementById('tol-shaft').addEventListener('change', function (e) { state.tol.shaft = e.target.value; renderTolerances(); });
+        const tolMeasEl = document.getElementById('tol-meas');
+        if (tolMeasEl) tolMeasEl.addEventListener('input', function () {
+          renderTolMeasCheck(computeTolerance(state.tol.nom, state.tol.hole, state.tol.shaft));
+        });
         document.addEventListener('click', function (e) {
           const presetBtn = e.target.closest('[data-tol-preset]');
           if (presetBtn) {
@@ -8755,67 +9423,86 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             renderTolerances();
             return;
           }
-          const delBtn = e.target.closest('[data-gost-del]');
-          if (delBtn) {
-            const id = delBtn.getAttribute('data-gost-del');
-            saveUserStandards(loadUserStandards().filter(x => x.id !== id));
-            renderGostLibrary();
-            showToast('Удалено из справочника');
+          const measTog = e.target.closest('#tol-meas-toggle');
+          if (measTog) {
+            state.tolMeasPart = state.tolMeasPart === 'shaft' ? 'hole' : 'shaft';
+            renderTolerances();
+            return;
+          }
+          const tvBtn = e.target.closest('[data-taps-view]');
+          if (tvBtn) {
+            state.tapsView = tvBtn.getAttribute('data-taps-view') === 'extrusion' ? 'extrusion' : 'threads';
+            syncTapsSubView();
+            if (state.tapsView === 'extrusion') renderExtrusion(); else renderTaps();
+            return;
+          }
+          const extTBtn = e.target.closest('[data-ext-t]');
+          if (extTBtn) {
+            state.ext = Object.assign({ t: 1.5, thread: 'M6', mat: 'steel', tap: 'roll' }, state.ext, { t: Number(extTBtn.getAttribute('data-ext-t')) || 1.5 });
+            renderExtrusion();
+            return;
+          }
+          const extThBtn = e.target.closest('[data-ext-thread]');
+          if (extThBtn) {
+            state.ext = Object.assign({ t: 1.5, thread: 'M6', mat: 'steel', tap: 'roll' }, state.ext, { thread: extThBtn.getAttribute('data-ext-thread') || 'M6' });
+            renderExtrusion();
+            return;
+          }
+          const extMatBtn = e.target.closest('[data-ext-mat]');
+          if (extMatBtn) {
+            state.ext = Object.assign({ t: 1.5, thread: 'M6', mat: 'steel', tap: 'roll' }, state.ext, { mat: extMatBtn.getAttribute('data-ext-mat') || 'steel' });
+            renderExtrusion();
+            return;
+          }
+          const extTapBtn = e.target.closest('[data-ext-tap]');
+          if (extTapBtn) {
+            state.ext = Object.assign({ t: 1.5, thread: 'M6', mat: 'steel', tap: 'roll' }, state.ext, { tap: extTapBtn.getAttribute('data-ext-tap') || 'roll' });
+            renderExtrusion();
+            return;
+          }
+          const tapRow = e.target.closest('#tap-tbody tr[data-tap-row]');
+          if (tapRow) {
+            const idx = Number(tapRow.getAttribute('data-tap-row'));
+            const item = lastTapRows[idx];
+            if (item) {
+              state.tapSelected = item.row[0];
+              document.querySelectorAll('#tap-tbody tr.sc-row-sel').forEach(function (tr) { tr.classList.remove('sc-row-sel'); });
+              tapRow.classList.add('sc-row-sel');
+              renderTapProfile(item.row, item.tab);
+            }
           }
         });
-        const gostSearch = document.getElementById('gost-search');
-        if (gostSearch) gostSearch.addEventListener('input', renderGostLibrary);
-        const gostToggle = document.getElementById('gost-add-toggle');
-        if (gostToggle) gostToggle.addEventListener('click', function () {
-          const fm = document.getElementById('gost-manual-form');
-          if (fm) fm.hidden = !fm.hidden;
-        });
-        const gostSave = document.getElementById('gost-custom-save');
-        if (gostSave) gostSave.addEventListener('click', function () {
-          const tEl = document.getElementById('gost-custom-title'), bEl = document.getElementById('gost-custom-body');
-          const title = (tEl?.value || '').trim(), body = (bEl?.value || '').trim();
-          if (!title) { showToast('Введите название ГОСТ или ОСТ'); return; }
-          const list = loadUserStandards();
-          list.unshift({ id: 'u-' + Date.now(), title, tag: 'Моя заметка', body });
-          if (!saveUserStandards(list)) { showToast('Недостаточно памяти для сохранения'); return; }
-          tEl.value = ''; bEl.value = '';
-          document.getElementById('gost-manual-form').hidden = true;
-          renderGostLibrary();
-          showToast('Сохранено в справочник');
-        });
-        const gostFile = document.getElementById('gost-file-input');
-        if (gostFile) gostFile.addEventListener('change', function (e) {
-          const file = e.target.files && e.target.files[0];
-          e.target.value = '';
-          if (!file) return;
-          if (file.size > 1500000) { showToast('Файл больше 1,5 МБ — лучше загрузить текстовую выписку или меньший PDF'); return; }
-          const reader = new FileReader();
-          const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
-          reader.onload = function () {
-            const list = loadUserStandards();
-            if (isPdf) {
-              list.unshift({ id: 'u-' + Date.now(), title: file.name, tag: 'PDF', fileName: file.name, body: 'Загруженный PDF-стандарт (' + Math.round(file.size / 1024) + ' КБ). Нажмите «Открыть PDF» ниже.', pdfDataUrl: String(reader.result || '') });
-            } else {
-              list.unshift({ id: 'u-' + Date.now(), title: file.name, tag: 'Файл', body: String(reader.result || '').slice(0, 12000) });
-            }
-            if (!saveUserStandards(list)) { showToast('Не хватило локальной памяти браузера для этого файла'); return; }
-            renderGostLibrary();
-            showToast('Стандарт «' + file.name + '» добавлен');
-          };
-          if (isPdf) reader.readAsDataURL(file); else reader.readAsText(file, 'utf-8');
-        });
-        ['tap-custom-d', 'tap-custom-p'].forEach(function (id) {
-          const el = document.getElementById(id);
-          if (el) el.addEventListener('input', renderTaps);
-        });
+        const tapDdBtn = document.getElementById('tap-dd-btn');
+        const tapDdMenu = document.getElementById('tap-dd-menu');
+        if (tapDdBtn && tapDdMenu) {
+          tapDdBtn.addEventListener('click', function () {
+            const nextOpen = tapDdMenu.hidden;
+            tapDdMenu.hidden = !nextOpen;
+            tapDdBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+          });
+        }
         document.querySelectorAll('[data-taptab]').forEach(function (b) {
           b.addEventListener('click', function () {
             state.tapTab = b.getAttribute('data-taptab');
-            document.querySelectorAll('[data-taptab]').forEach(function (x) { x.classList.toggle('active', x === b); });
+            state.tapQuery = '';
+            const ts = document.getElementById('tap-search');
+            if (ts) ts.value = '';
+            if (tapDdMenu) tapDdMenu.hidden = true;
+            if (tapDdBtn) tapDdBtn.setAttribute('aria-expanded', 'false');
             renderTaps();
           });
         });
-        document.getElementById('tap-search').addEventListener('input', function (e) { state.tapQuery = e.target.value; renderTaps(); });
+        const tapSearchEl = document.getElementById('tap-search');
+        if (tapSearchEl) tapSearchEl.addEventListener('input', function (e) {
+          state.tapQuery = e.target.value;
+          renderTaps();
+        });
+        const tapSearchClear = document.getElementById('tap-search-clear');
+        if (tapSearchClear) tapSearchClear.addEventListener('click', function () {
+          state.tapQuery = '';
+          if (tapSearchEl) { tapSearchEl.value = ''; tapSearchEl.focus(); }
+          renderTaps();
+        });
 
         // AI Panel events
         aiField('ai-settings-toggle').addEventListener('click',function(){
@@ -9343,11 +10030,12 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
     },
     {
       id: 'shop_calc',
-      title: 'Допуски (ISO 286) и Метчики',
+      title: 'Допуски (ISO 286-2) и Метчики',
       short: 'Допуски / Метчики',
       items: [
-        { key: 'Вкладка «Допуски»', tags: 'допуски посадки iso 286 гост h7 g6 вал отверстие зазор натяг', desc: 'Расчёт предельных отклонений (ES/EI, es/ei) в микрометрах и миллиметрах для размеров 1–500 мм, определение типа посадки (с зазором, переходная, с натягом) и реальных допусков Smin/Smax.' },
-        { key: 'Вкладка «Метчики»', tags: 'метчики сверло резьба m12 mf g npt unc tr pg', desc: 'Справочник диаметров свёрл под нарезание и раскатывание резьбы по 7 стандартам: метрическая M, мелкая MF, трубная G (BSP), коническая NPT/R, дюймовая UNC/UNF, трапецеидальная Tr и Pg. Работает быстрый сквозной поиск.' }
+        { key: 'Вкладка «Допуски»', tags: 'допуски посадки iso 286 гост h7 g6 p6 s6 h14 вал отверстие зазор натяг микрометр годен брак середина', desc: 'Единый компактный экран допусков и посадок ISO 286-2 (24 интервала 1–500 мм): пресеты в одно нажатие, наглядная схема сопряжения вала с отверстием и полосы допусков от нулевой линии, точные пределы и «цель / середина» в мм, а также проверка замера микрометром («ГОДЕН / доработать / брак» с учётом типа детали).' },
+        { key: 'Вкладка «Метчики» → Свёрла и резьбы', tags: 'метчики сверло резьба m12 mf g npt rc bsp bspt unc unf tr pg профиль раскатной', desc: 'Справочник свёрл под режущий и раскатной метчик по 7 стандартам (M, MF, G/BSPP, NPT/Rc, UNC/UNF, Tr, Pg). Умный поиск понимает кириллицу (м10, г 1/2) и запятые, а карточка сверху рисует точный профиль зуба (60°, 55°, 30°, 80°) с шагом и глубиной H₁ в мм.' },
+        { key: 'Вкладка «Метчики» → Вытяжка в листе', tags: 'вытяжка отбортовка горловина лист резьба din 7952 trumpf пуансон d0 витки', desc: 'Расчёт отбортовки под резьбу M3–M12 в листе 0.8–3.0 мм (Сталь, Нерж. 304, Алюминий; режущий или раскатной метчик) по закону сохранения объёма (DIN 7952 / TRUMPF): схема «Шаг 1 → Шаг 2», предварительное отверстие d₀, высота горловины h, число витков, отступ от края/гиба и предупреждения о нехватке витков или риске трещин.' }
       ]
     },
     {
@@ -9911,6 +10599,11 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
     }
     if(reasPop && !reasPop.hidden && (!t || (!reasPop.contains(t) && (!reasBtn || !reasBtn.contains(t))))){
       closeReasPop();
+    }
+    var tapDd = document.getElementById('tap-dd'), tapDdMenu = document.getElementById('tap-dd-menu'), tapDdBtn = document.getElementById('tap-dd-btn');
+    if(tapDdMenu && !tapDdMenu.hidden && (!t || (!tapDd || !tapDd.contains(t)))){
+      tapDdMenu.hidden = true;
+      if(tapDdBtn) tapDdBtn.setAttribute('aria-expanded', 'false');
     }
   }
   document.addEventListener('pointerdown', function(e){ closeAllPopovers(e.target); });
