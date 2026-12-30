@@ -7912,8 +7912,8 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           idbCache[PROJ_KEY]=projList;
           if(wsObj)idbCache[WORKSPACE_KEY]=wsObj;
           idbReady=true;
-          StorageSafe.remove(PROJ_KEY);
-          StorageSafe.remove(WORKSPACE_KEY);
+          if(!StorageSafe.set(PROJ_KEY,JSON.stringify(projList)))StorageSafe.remove(PROJ_KEY);
+          if(wsObj&&!StorageSafe.set(WORKSPACE_KEY,JSON.stringify(wsObj)))StorageSafe.remove(WORKSPACE_KEY);
         }catch(_){idbReady=false;}
       }
       function cleanupOrphanedPhotos(removedEntries,remainingEntries,activeState){

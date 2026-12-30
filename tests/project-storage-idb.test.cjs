@@ -135,8 +135,8 @@ function objStoreProxy(tx, objStore) {
   lsMap.set(a.WORKSPACE_KEY, JSON.stringify({ schema: 1, state: legacyState }));
 
   await a.initProjectStore();
-  assert.equal(lsMap.has(a.PROJ_KEY), false, 'PROJ_KEY should be migrated out of localStorage');
-  assert.equal(lsMap.has(a.WORKSPACE_KEY), false, 'WORKSPACE_KEY should be migrated out of localStorage');
+  assert.equal(JSON.parse(lsMap.get(a.PROJ_KEY))[0].state.photoDataUrl, '');
+  assert.equal(JSON.parse(lsMap.get(a.WORKSPACE_KEY)).state.photoDataUrl, '');
 
   const migrated = a.loadProjects();
   assert.equal(migrated.length, 1);
