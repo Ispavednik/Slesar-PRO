@@ -7962,7 +7962,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             const wsPayload=JSON.parse(JSON.stringify({schema:1,state:snapshot}));
             idbCache[WORKSPACE_KEY]=wsPayload;
             idbSetAsync(WORKSPACE_KEY,wsPayload);
-            StorageSafe.remove(WORKSPACE_KEY);
+            if(!StorageSafe.set(WORKSPACE_KEY,JSON.stringify(wsPayload)))StorageSafe.remove(WORKSPACE_KEY);
             ok=true;
             if(syncSavedChat&&state.projectId){
               const list=loadProjects(),entry=list.find(p=>p.id===state.projectId);
@@ -7972,7 +7972,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
                   Object.assign(entry.state,{aiMessages:chat,aiDraft:draft,agentJournal:journal});
                   idbCache[PROJ_KEY]=list;
                   idbSetAsync(PROJ_KEY,list);
-                  StorageSafe.remove(PROJ_KEY);
+                  if(!StorageSafe.set(PROJ_KEY,JSON.stringify(list)))StorageSafe.remove(PROJ_KEY);
                 }
               }
             }
@@ -8037,7 +8037,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           const copy=JSON.parse(JSON.stringify(Array.isArray(arr)?arr:[]));
           idbCache[PROJ_KEY]=copy;
           idbSetAsync(PROJ_KEY,copy);
-          StorageSafe.remove(PROJ_KEY);
+          if(!StorageSafe.set(PROJ_KEY,JSON.stringify(copy)))StorageSafe.remove(PROJ_KEY);
         }else{
           if(!StorageSafe.set(PROJ_KEY,JSON.stringify(arr))){showToast('Не удалось сохранить: память заполнена. Экспортируйте проекты.');return false;}
         }
