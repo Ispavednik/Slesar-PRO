@@ -1,7 +1,7 @@
 /* Technocekh versioned updates: public release metadata, no credentials. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TechnoUpdate=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const REPO='Ispavednik/tehnolog-cex', PKG='ru.tehnolog.ceh';
+  const REPO='Ispavednik/Slesar-PRO', PKG='ru.tehnolog.ceh';
   const BASE='https://github.com/'+REPO+'/releases/download/';
   const RELEASES='https://api.github.com/repos/'+REPO+'/releases?per_page=30';
   const MAX_BYTES=150*1024*1024;

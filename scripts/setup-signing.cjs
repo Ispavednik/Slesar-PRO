@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const readline = require('node:readline');
 const {spawnSync} = require('node:child_process');
 
-const REPO = 'Ispavednik/tehnolog-cex';
+const REPO = 'Ispavednik/Slesar-PRO';
 const BRANCH = 'work/compact-technocekh';
 const MARKER = 'release/candidate-request.json';
 const ALIAS = 'technocekh-release';

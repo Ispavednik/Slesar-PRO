@@ -1,1 +1,1 @@
-window.TECHNOCEKH_APP_VERSION = {"schema": 1, "packageName": "ru.tehnolog.ceh", "versionName": "2.1.83", "versionCode": 20183};
+window.TECHNOCEKH_APP_VERSION = {"schema": 1, "packageName": "ru.tehnolog.ceh", "versionName": "2.1.84", "versionCode": 20184};
