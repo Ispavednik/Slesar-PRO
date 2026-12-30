@@ -25,7 +25,7 @@ public class TechnoUpdater extends Plugin {
     private final AtomicBoolean busy = new AtomicBoolean(false);
     private static final long MAX_BYTES=150L*1024L*1024L;
     private static final String APK_TYPE="application/vnd.android.package-archive";
-    private static final String DOWNLOAD_PREFIX="https://github.com/Ispavednik/tehnolog-cex/releases/download/";
+    private static final String DOWNLOAD_PREFIX="https://github.com/Ispavednik/Slesar-PRO/releases/download/";
     private static String hex(byte[] data) {
         StringBuilder b=new StringBuilder();
         for(byte v:data)b.append(String.format(Locale.ROOT,"%02x",v&255));
