@@ -1713,6 +1713,10 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         set: function (k, v) {
           memStore[k] = String(v);
           try { window.localStorage.setItem(k, String(v)); return true; } catch (e) { return false; }
+        },
+        remove: function (k) {
+          delete memStore[k];
+          try { window.localStorage.removeItem(k); } catch (e) {}
         }
       };
 
@@ -7839,6 +7843,94 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
       const PROJ_KEY = 'tehnolog_ceh_projects_v2';
       const WORKSPACE_KEY = 'tehnolog_ceh_workspace_v1';
       let workspaceWriteWarning=false;
+      let idbReady=false;
+      const idbCache={};
+      function idbTx(mode,op){
+        const dbApi=typeof window!=='undefined'?window.indexedDB:null;
+        if(!dbApi)return Promise.reject(Error('IndexedDB unavailable'));
+        return new Promise((resolve,reject)=>{
+          const open=dbApi.open('technolog-projects-db',1);
+          open.onupgradeneeded=()=>{if(!open.result.objectStoreNames.contains('kv'))open.result.createObjectStore('kv');};
+          open.onerror=()=>reject(open.error||Error('IndexedDB open error'));
+          open.onsuccess=()=>{
+            const db=open.result;let tx,req;
+            try{tx=db.transaction('kv',mode);req=op(tx.objectStore('kv'));}
+            catch(e){db.close();reject(e);return;}
+            tx.oncomplete=()=>{db.close();resolve(req?req.result:undefined);};
+            tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error('IndexedDB write error'));};
+          };
+        });
+      }
+      function idbSetAsync(key,val){
+        return idbTx('readwrite',s=>s.put(val,key)).catch(()=>{
+          if(!workspaceWriteWarning){workspaceWriteWarning=true;showToast('Не удалось сохранить данные в память устройства.');}
+        });
+      }
+      async function initProjectStore(){
+        try{
+          if(typeof window==='undefined'||!window.indexedDB)return;
+          const [storedProj,storedWs]=await Promise.all([
+            idbTx('readonly',s=>s.get(PROJ_KEY)),
+            idbTx('readonly',s=>s.get(WORKSPACE_KEY))
+          ]);
+          let projList=Array.isArray(storedProj)?storedProj:null;
+          let wsObj=storedWs&&typeof storedWs==='object'&&!Array.isArray(storedWs)?storedWs:null;
+          const lsProjRaw=StorageSafe.get(PROJ_KEY);
+          if(lsProjRaw){
+            try{
+              const lsList=JSON.parse(lsProjRaw);
+              if(Array.isArray(lsList)&&lsList.length){
+                if(!projList||!projList.length){
+                  projList=lsList;
+                }else{
+                  const seen=new Set(projList.map(x=>x&&x.id));
+                  for(const item of lsList){if(item&&item.id&&!seen.has(item.id)){projList.push(item);seen.add(item.id);}}
+                }
+              }
+            }catch(_){}
+          }
+          if(!projList)projList=[];
+          for(const entry of projList){
+            if(entry&&entry.state&&entry.state.photoDataUrl&&!entry.state.photoRef&&window.TechnoDrawing){
+              try{
+                entry.state.photoRef=await window.TechnoDrawing.storeOriginal(window.indexedDB,entry.state.photoDataUrl);
+                entry.state.photoDataUrl='';
+              }catch(_){}
+            }
+          }
+          const lsWsRaw=StorageSafe.get(WORKSPACE_KEY);
+          if(!wsObj&&lsWsRaw){
+            try{const parsed=JSON.parse(lsWsRaw);if(parsed&&parsed.schema===1&&parsed.state)wsObj=parsed;}catch(_){}
+          }
+          if(wsObj&&wsObj.state&&wsObj.state.photoDataUrl&&!wsObj.state.photoRef&&window.TechnoDrawing){
+            try{
+              wsObj.state.photoRef=await window.TechnoDrawing.storeOriginal(window.indexedDB,wsObj.state.photoDataUrl);
+              wsObj.state.photoDataUrl='';
+            }catch(_){}
+          }
+          await idbTx('readwrite',s=>{s.put(projList,PROJ_KEY);if(wsObj)s.put(wsObj,WORKSPACE_KEY);});
+          idbCache[PROJ_KEY]=projList;
+          if(wsObj)idbCache[WORKSPACE_KEY]=wsObj;
+          idbReady=true;
+          StorageSafe.remove(PROJ_KEY);
+          StorageSafe.remove(WORKSPACE_KEY);
+        }catch(_){idbReady=false;}
+      }
+      function cleanupOrphanedPhotos(removedEntries,remainingEntries,activeState){
+        const dbApi=typeof window!=='undefined'?window.indexedDB:null;
+        if(!dbApi||!window.TechnoDrawing||typeof window.TechnoDrawing.deleteOriginal!=='function')return;
+        const usedIds=new Set();
+        for(const p of (Array.isArray(remainingEntries)?remainingEntries:[])){
+          if(p&&p.state&&p.state.photoRef&&Number.isInteger(p.state.photoRef.id))usedIds.add(p.state.photoRef.id);
+        }
+        if(activeState&&activeState.photoRef&&Number.isInteger(activeState.photoRef.id))usedIds.add(activeState.photoRef.id);
+        const toDelete=new Set();
+        for(const p of (Array.isArray(removedEntries)?removedEntries:[])){
+          const id=p&&p.state&&p.state.photoRef&&p.state.photoRef.id;
+          if(Number.isInteger(id)&&!usedIds.has(id))toDelete.add(id);
+        }
+        toDelete.forEach(id=>{window.TechnoDrawing.deleteOriginal(dbApi,id).catch(()=>{});});
+      }
       // Never persist a live network request or automatically repeat it on restart.
       function durableMessages(messages){
         return (Array.isArray(messages)?messages:[]).filter(m=>m&&typeof m.text==='string'&&['user','assistant'].includes(m.role))
@@ -7850,6 +7942,11 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
       }
       function restoreWorkspace(){
         try{
+          if(idbReady){
+            const saved=idbCache[WORKSPACE_KEY];
+            if(!saved||saved.schema!==1||!saved.state||typeof saved.state!=='object'||Array.isArray(saved.state))return null;
+            return restoreProject(saved.state);
+          }
           const raw=StorageSafe.get(WORKSPACE_KEY);
           if(!raw)return null;
           const saved=JSON.parse(raw);
@@ -7861,15 +7958,35 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         let ok=false;
         try{
           const snapshot=workspaceSnapshot(state);
-          ok=StorageSafe.set(WORKSPACE_KEY,JSON.stringify({schema:1,state:snapshot}));
-          if(syncSavedChat&&state.projectId){
-            const list=loadProjects(),entry=list.find(p=>p.id===state.projectId);
-            if(entry){
-              const chat=snapshot.aiMessages,draft=snapshot.aiDraft,journal=snapshot.agentJournal;
-              if(JSON.stringify([entry.state.aiMessages,entry.state.aiDraft,entry.state.agentJournal])!==JSON.stringify([chat,draft,journal])){
-                Object.assign(entry.state,{aiMessages:chat,aiDraft:draft,agentJournal:journal});
-                // Only chat is automatically synchronized; saved geometry changes on explicit Save.
-                ok=StorageSafe.set(PROJ_KEY,JSON.stringify(list))&&ok;
+          if(idbReady){
+            const wsPayload=JSON.parse(JSON.stringify({schema:1,state:snapshot}));
+            idbCache[WORKSPACE_KEY]=wsPayload;
+            idbSetAsync(WORKSPACE_KEY,wsPayload);
+            StorageSafe.remove(WORKSPACE_KEY);
+            ok=true;
+            if(syncSavedChat&&state.projectId){
+              const list=loadProjects(),entry=list.find(p=>p.id===state.projectId);
+              if(entry){
+                const chat=snapshot.aiMessages,draft=snapshot.aiDraft,journal=snapshot.agentJournal;
+                if(JSON.stringify([entry.state.aiMessages,entry.state.aiDraft,entry.state.agentJournal])!==JSON.stringify([chat,draft,journal])){
+                  Object.assign(entry.state,{aiMessages:chat,aiDraft:draft,agentJournal:journal});
+                  idbCache[PROJ_KEY]=list;
+                  idbSetAsync(PROJ_KEY,list);
+                  StorageSafe.remove(PROJ_KEY);
+                }
+              }
+            }
+          }else{
+            ok=StorageSafe.set(WORKSPACE_KEY,JSON.stringify({schema:1,state:snapshot}));
+            if(syncSavedChat&&state.projectId){
+              const list=loadProjects(),entry=list.find(p=>p.id===state.projectId);
+              if(entry){
+                const chat=snapshot.aiMessages,draft=snapshot.aiDraft,journal=snapshot.agentJournal;
+                if(JSON.stringify([entry.state.aiMessages,entry.state.aiDraft,entry.state.agentJournal])!==JSON.stringify([chat,draft,journal])){
+                  Object.assign(entry.state,{aiMessages:chat,aiDraft:draft,agentJournal:journal});
+                  // Only chat is automatically synchronized; saved geometry changes on explicit Save.
+                  ok=StorageSafe.set(PROJ_KEY,JSON.stringify(list))&&ok;
+                }
               }
             }
           }
@@ -7910,10 +8027,20 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         return arr;
       }
       function loadProjects() {
-        try { const raw = StorageSafe.get(PROJ_KEY),list=raw?JSON.parse(raw):[]; return Array.isArray(list)?list:[]; } catch (e) { return []; }
+        try {
+          if(idbReady){const list=idbCache[PROJ_KEY];return Array.isArray(list)?JSON.parse(JSON.stringify(list)):[];}
+          const raw = StorageSafe.get(PROJ_KEY),list=raw?JSON.parse(raw):[]; return Array.isArray(list)?list:[];
+        } catch (e) { return []; }
       }
       function saveProjects(arr) {
-        if(!StorageSafe.set(PROJ_KEY,JSON.stringify(arr))){showToast('Не удалось сохранить: память заполнена. Экспортируйте проекты.');return false;}
+        if(idbReady){
+          const copy=JSON.parse(JSON.stringify(Array.isArray(arr)?arr:[]));
+          idbCache[PROJ_KEY]=copy;
+          idbSetAsync(PROJ_KEY,copy);
+          StorageSafe.remove(PROJ_KEY);
+        }else{
+          if(!StorageSafe.set(PROJ_KEY,JSON.stringify(arr))){showToast('Не удалось сохранить: память заполнена. Экспортируйте проекты.');return false;}
+        }
         document.getElementById('projects-count').textContent = String(arr.length);return true;
       }
       function saveCurrentProject(rawName,copy=false){
@@ -9852,8 +9979,20 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           }
           const db = e.target.closest('[data-delproj]');
           if (db) {
-            const next = loadProjects().filter(function (x) { return x.id !== db.getAttribute('data-delproj'); });
-            if(saveProjects(next)){if(state.projectId===db.getAttribute('data-delproj')){state.projectId=null;persistWorkspace();}renderProjectsModal();}
+            const delId = db.getAttribute('data-delproj');
+            const prev = loadProjects();
+            const removed = prev.filter(function (x) { return x.id === delId; });
+            const next = prev.filter(function (x) { return x.id !== delId; });
+            if(saveProjects(next)){
+              if(state.projectId===delId){
+                state.projectId=null;
+                const delRefId=removed[0]?.state?.photoRef?.id;
+                if(state.photoRef&&Number.isInteger(delRefId)&&state.photoRef.id===delRefId)state.photoRef=null;
+                persistWorkspace();
+              }
+              cleanupOrphanedPhotos(removed,next,state);
+              renderProjectsModal();
+            }
           }
         });
         document.getElementById('export-json-btn').addEventListener('click', async function () {
@@ -9874,10 +10013,12 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           r.onload = async function () {
             try {
               const arr = validateProjectImport(JSON.parse(r.result));
-              if(loadProjects().length&&!window.confirm('Заменить сохранённые проекты импортированным списком? Сначала рекомендуется экспортировать текущие проекты.'))return;
+              const prev = loadProjects();
+              if(prev.length&&!window.confirm('Заменить сохранённые проекты импортированным списком? Сначала рекомендуется экспортировать текущие проекты.'))return;
               for(const entry of arr){if(entry.state.photoDataUrl){entry.state.photoRef=await window.TechnoDrawing.storeOriginal(window.indexedDB,entry.state.photoDataUrl);entry.state.photoDataUrl='';}}
               if(!saveProjects(arr))return;
               state.projectId=null;persistWorkspace();
+              cleanupOrphanedPhotos(prev,arr,state);
               renderProjectsModal();
               showToast('Загружено проектов: ' + arr.length);
             } catch (err) { showToast(err.message||'Неверный формат JSON'); }
@@ -9895,6 +10036,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
 
       async function init() {
         try {
+          await initProjectStore();
           state=restoreWorkspace()||state;
           try{await window.TechnoDrawing.hydratePhoto(state,window.indexedDB);}catch(err){showToast(err.message+' · загрузите чертёж заново');}
           // Populate ISO 286 selects

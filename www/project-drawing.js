@@ -184,6 +184,11 @@
    const id=await transaction(dbApi,'readwrite',s=>s.add(data));
    return {id,key:key(data)};
  }
+ async function deleteOriginal(dbApi,id){
+   if(!dbApi||!Number.isInteger(id)||id<1)return false;
+   await transaction(dbApi,'readwrite',s=>s.delete(id));
+   return true;
+ }
  async function hydratePhoto(state,dbApi){
    if(!state.photoRef)return state;
    if(!validRef(state.photoRef))throw Error('Некорректная ссылка на оригинал');
@@ -204,5 +209,5 @@
    return ['Геометрия предварительная. Уточнить: ',...u.estimates.map(x=>'• Предварительно: '+x),...u.missing.map(x=>'• Не прочитано: '+x),...u.unsupported.map(x=>'• Не построено: '+x)].join('\n');
  }
  function clearChat(state){state.aiMessages=[];}
- return {MAX_MEMORY,MAX_PHOTO_LENGTH,key,photoKey,validRef,storeOriginal,hydratePhoto,snapshotPhoto,memoryFor,reviewFor,linearTraceFor,detailRegions,detailImages,enhancedDetailCrops,normalizeUncertainty,uncertaintyText,displayMemory,isBuildRequest,continuationFor,retryTask,retryBuildPrompt,requestContext,plan,instructions,parseResponse,replacePhoto,clearChat};
+ return {MAX_MEMORY,MAX_PHOTO_LENGTH,key,photoKey,validRef,storeOriginal,deleteOriginal,hydratePhoto,snapshotPhoto,memoryFor,reviewFor,linearTraceFor,detailRegions,detailImages,enhancedDetailCrops,normalizeUncertainty,uncertaintyText,displayMemory,isBuildRequest,continuationFor,retryTask,retryBuildPrompt,requestContext,plan,instructions,parseResponse,replacePhoto,clearChat};
 });
