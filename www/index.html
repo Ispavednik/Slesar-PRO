@@ -2155,6 +2155,41 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
       let connectionStore=null,connections=null,connectionDraftId=null,connectionBusy=false,modelSavePromise=null;
       const modelCache=new Map();
       const aiField=id=>document.getElementById(id);
+      function camRotFromYawPitch(yaw, pitch) {
+        const cy = Math.cos(yaw || 0), sy = Math.sin(yaw || 0);
+        const cp = Math.cos(pitch || 0), sp = Math.sin(pitch || 0);
+        return [cy, 0, -sy, -sy * sp, cp, -cy * sp, sy * cp, sp, cy * cp];
+      }
+      function camRotOrbit(cam, dYaw, dPitch) {
+        const m = Array.isArray(cam.rot) && cam.rot.length === 9 ? cam.rot : camRotFromYawPitch(cam.yaw, cam.pitch);
+        const cy = Math.cos(dYaw), sy = Math.sin(dYaw);
+        const cp = Math.cos(dPitch), sp = Math.sin(dPitch);
+        // First rotate around screen Y (dYaw), then around screen X (dPitch): R = Rx(dPitch) * Ry(dYaw) * m
+        const a0 = cy * m[0] - sy * m[6], a1 = cy * m[1] - sy * m[7], a2 = cy * m[2] - sy * m[8];
+        const b0 = m[3], b1 = m[4], b2 = m[5];
+        const c0 = sy * m[0] + cy * m[6], c1 = sy * m[1] + cy * m[7], c2 = sy * m[2] + cy * m[8];
+        const r0 = a0, r1 = a1, r2 = a2;
+        const r3 = cp * b0 - sp * c0, r4 = cp * b1 - sp * c1, r5 = cp * b2 - sp * c2;
+        const r6 = sp * b0 + cp * c0, r7 = sp * b1 + cp * c1, r8 = sp * b2 + cp * c2;
+        // Orthonormalize rows to prevent drift
+        const l0 = Math.hypot(r0, r1, r2) || 1;
+        const u0 = r0 / l0, u1 = r1 / l0, u2 = r2 / l0;
+        const d01 = u0 * r3 + u1 * r4 + u2 * r5;
+        const t3 = r3 - d01 * u0, t4 = r4 - d01 * u1, t5 = r5 - d01 * u2;
+        const l1 = Math.hypot(t3, t4, t5) || 1;
+        const v0 = t3 / l1, v1 = t4 / l1, v2 = t5 / l1;
+        const w0 = u1 * v2 - u2 * v1, w1 = u2 * v0 - u0 * v2, w2 = u0 * v1 - u1 * v0;
+        cam.rot = [u0, u1, u2, v0, v1, v2, w0, w1, w2];
+      }
+      function camProjectVec(cam, x, y, z) {
+        if (Array.isArray(cam.rot) && cam.rot.length === 9) {
+          const r = cam.rot;
+          return { x: r[0] * x + r[1] * y + r[2] * z, y: r[3] * x + r[4] * y + r[5] * z, z: r[6] * x + r[7] * y + r[8] * z };
+        }
+        const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+        const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+        return { x: x1, y: y * cp - z1 * sp, z: y * sp + z1 * cp };
+      }
       let cam3d = { yaw: -0.62, pitch: 0.44, zoom: 1, panX: 0, panY: 0 };
       let trajectoryResult=null, machineResult=null;
 
@@ -3148,24 +3183,17 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         const centerY=fullCy*(1-workFocus) + (-20)*workFocus;
         const centerZ=0;
 
-        const yaw=pressCam3d.yaw, pitch=pressCam3d.pitch;
-        const cy=Math.cos(yaw), sy=Math.sin(yaw);
-        const cp=Math.cos(pitch), sp=Math.sin(pitch);
         const sceneSpan=Math.max(vp.bedBot+vp.legVisH-vp.screwTop, (vp.throat+vp.backR+vp.rimR)*1.05, 900);
         const baseScale=Math.min(cw,ch)*1.04/sceneSpan * pressCam3d.zoom;
         const camDist=sceneSpan*2.8;
 
         function proj(p){
-          const x=p.x-centerX, y=p.y-centerY, z=p.z-centerZ;
-          const x1=x*cy - z*sy;
-          const z1=x*sy + z*cy;
-          const y2=y*cp - z1*sp;
-          const z2=y*sp + z1*cp;
-          const persp=camDist/Math.max(60,camDist+z2);
+          const v=camProjectVec(pressCam3d, p.x-centerX, p.y-centerY, p.z-centerZ);
+          const persp=camDist/Math.max(60,camDist+v.z);
           return {
-            x:cw*0.52 + pressCam3d.panX + x1*baseScale*persp,
-            y:ch*0.53 + pressCam3d.panY + y2*baseScale*persp,
-            z:z2
+            x:cw*0.52 + pressCam3d.panX + v.x*baseScale*persp,
+            y:ch*0.53 + pressCam3d.panY + v.y*baseScale*persp,
+            z:v.z
           };
         }
 
@@ -4717,16 +4745,9 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
 
       /* ================= 7. OFFLINE INTERACTIVE 3D CANVAS ENGINE ================= */
       function project3D(p, cx, cy, scale) {
-        const yaw = cam3d.yaw;
-        const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
-        const pitch = cam3d.pitch;
-        const cpitch = Math.cos(pitch), spitch = Math.sin(pitch);
-        const x1 = p.x * cyaw - p.z * syaw;
-        const z1 = p.x * syaw + p.z * cyaw;
-        const y2 = p.y * cpitch - z1 * spitch;
-        const z2 = p.y * spitch + z1 * cpitch;
-        const persp = 620 / (620 + z2 * scale * 0.35);
-        return { x: cx + x1 * scale * persp, y: cy + y2 * scale * persp, z: z2 };
+        const v = camProjectVec(cam3d, p.x, p.y, p.z);
+        const persp = 620 / (620 + v.z * scale * 0.35);
+        return { x: cx + v.x * scale * persp, y: cy + v.y * scale * persp, z: v.z };
       }
 
       function bendOrderFor(fp, preferred=state.bendOrder) {
@@ -4944,15 +4965,9 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
       function drawCam3dTriad(ctx, cw, ch, isZUp) {
         if (!ctx || typeof ctx.save !== 'function' || typeof ctx.restore !== 'function' || typeof ctx.arc !== 'function') return;
         const cx = 34, cy = ch - 34, L = 18;
-        const cyaw = Math.cos(cam3d.yaw), syaw = Math.sin(cam3d.yaw);
-        const cpitch = Math.cos(cam3d.pitch), spitch = Math.sin(cam3d.pitch);
         const rot = (x, y, z) => {
-          if (isZUp) {
-            const rx = x * cyaw - y * syaw, ry = x * syaw + y * cyaw;
-            return { x: rx, y: -(ry * spitch + z * cpitch), d: ry * cpitch - z * spitch };
-          }
-          const rx = x * cyaw - z * syaw, rz = x * syaw + z * cyaw;
-          return { x: rx, y: y * cpitch - rz * spitch, d: y * spitch + rz * cpitch };
+          const v = isZUp ? camProjectVec(cam3d, x, -z, y) : camProjectVec(cam3d, x, y, z);
+          return { x: v.x, y: v.y, d: v.z };
         };
         const axes = [
           { lbl: 'X', col: '#ef4444', v: rot(1, 0, 0) },
@@ -8814,9 +8829,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           c3dPointers.set(e.pointerId, next);
           if (c3dPointers.size === 1) {
             const dx = next.x - prev.x, dy = next.y - prev.y;
-            const yawDir = Math.cos(cam3d.pitch) < 0 ? -1 : 1;
-            cam3d.yaw += dx * 0.01 * yawDir;
-            cam3d.pitch = ((cam3d.pitch + dy * 0.01 + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+            camRotOrbit(cam3d, dx * 0.01, dy * 0.01);
             schedule3DRender();
           } else if (c3dPointers.size >= 2) {
             const [a, b] = Array.from(c3dPointers.values());
@@ -8839,6 +8852,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
         };
         c3d.addEventListener('pointerup', c3dRelease);
         c3d.addEventListener('pointercancel', c3dRelease);
+        c3d.addEventListener('lostpointercapture', c3dRelease);
         c3d.addEventListener('wheel', function (e) {
           if (state.cadMode !== '3d') return;
           e.preventDefault();
@@ -8921,9 +8935,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
             pts.set(e.pointerId, cur);
             if (pts.size === 1) {
               const dx = cur.x - prev.x, dy = cur.y - prev.y;
-              const yawDir = Math.cos(pressCam3d.pitch) < 0 ? -1 : 1;
-              pressCam3d.yaw += dx * 0.011 * yawDir;
-              pressCam3d.pitch = ((pressCam3d.pitch + dy * 0.01 + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+              camRotOrbit(pressCam3d, dx * 0.011, dy * 0.01);
               const fp = computeCurrentProject(), ids = machineCapable(fp) ? bendOrderFor(fp) : [];
               if (ids.length) renderMachineFrameFast(fp, ids);
             } else if (pts.size === 2) {
@@ -8944,6 +8956,7 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
           };
           cv.addEventListener('pointerup', endPtr);
           cv.addEventListener('pointercancel', endPtr);
+          cv.addEventListener('lostpointercapture', endPtr);
           cv.addEventListener('wheel', e => {
             e.preventDefault();
             pressCam3d.zoom = Math.max(0.45, Math.min(2.8, pressCam3d.zoom * (e.deltaY < 0 ? 1.12 : 0.89)));

@@ -305,6 +305,7 @@
       bd={cx:mcx,cy:mcy,cz:mcz,rad};
       mesh._drawBounds=bd;
     }
+    const rot=camera&&Array.isArray(camera.rot)&&camera.rot.length===9?camera.rot:null;
     const c=camera?Math.cos(camera.yaw):1,s=camera?Math.sin(camera.yaw):0;
     const a=camera?Math.cos(camera.pitch):1,b=camera?Math.sin(camera.pitch):0;
     const nTri=tris.length;
@@ -314,13 +315,13 @@
       const t=tris[i];
       let px,py,pz,x,y,ry,dSum=0;
       px=t.a[0]-bd.cx;py=t.a[1]-bd.cy;pz=t.a[2]-bd.cz;
-      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=-(y*b+pz*a);dSum+=y*a-pz*b;}
+      if(!camera){x=px-py*.45;ry=pz-py*.35;}else if(rot){x=rot[0]*px-rot[1]*pz+rot[2]*py;ry=rot[3]*px-rot[4]*pz+rot[5]*py;dSum+=rot[6]*px-rot[7]*pz+rot[8]*py;}else{x=px*c-py*s;y=px*s+py*c;ry=-(y*b+pz*a);dSum+=y*a-pz*b;}
       ax[i]=x;ay[i]=ry;if(!camera){if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;}
       px=t.b[0]-bd.cx;py=t.b[1]-bd.cy;pz=t.b[2]-bd.cz;
-      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=-(y*b+pz*a);dSum+=y*a-pz*b;}
+      if(!camera){x=px-py*.45;ry=pz-py*.35;}else if(rot){x=rot[0]*px-rot[1]*pz+rot[2]*py;ry=rot[3]*px-rot[4]*pz+rot[5]*py;dSum+=rot[6]*px-rot[7]*pz+rot[8]*py;}else{x=px*c-py*s;y=px*s+py*c;ry=-(y*b+pz*a);dSum+=y*a-pz*b;}
       bx[i]=x;by[i]=ry;if(!camera){if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;}
       px=t.c[0]-bd.cx;py=t.c[1]-bd.cy;pz=t.c[2]-bd.cz;
-      if(!camera){x=px-py*.45;ry=pz-py*.35;}else{x=px*c-py*s;y=px*s+py*c;ry=-(y*b+pz*a);dSum+=y*a-pz*b;}
+      if(!camera){x=px-py*.45;ry=pz-py*.35;}else if(rot){x=rot[0]*px-rot[1]*pz+rot[2]*py;ry=rot[3]*px-rot[4]*pz+rot[5]*py;dSum+=rot[6]*px-rot[7]*pz+rot[8]*py;}else{x=px*c-py*s;y=px*s+py*c;ry=-(y*b+pz*a);dSum+=y*a-pz*b;}
       cx[i]=x;cy[i]=ry;if(!camera){if(x<minX)minX=x;if(x>maxX)maxX=x;if(ry<minY)minY=ry;if(ry>maxY)maxY=ry;}
       depth[i]=dSum;
     }
