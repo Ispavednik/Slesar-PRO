@@ -6096,6 +6096,22 @@ html[data-theme="graphite"] #dev3d-bar{background:#1e2127;color:#f3f4f6;border-b
       function extractActionsFromText(text) {
         const raw=String(text).trim(),blocks=[...raw.matchAll(/```(?:json)?[ \t]*\n?([\s\S]*?)```/gi)];
         const candidates=blocks.length?blocks.map(m=>m[1]):[raw];
+        if(!blocks.length){
+          const re=/\{\s*"actions"\s*:/g;
+          let m;
+          while((m=re.exec(raw))!==null){
+            let depth=0,inStr=false,esc=false,end=-1;
+            for(let i=m.index;i<raw.length;i++){
+              const ch=raw[i];
+              if(inStr){if(esc)esc=false;else if(ch==='\\')esc=true;else if(ch==='"')inStr=false;}
+              else{if(ch==='"')inStr=true;else if(ch==='{')depth++;else if(ch==='}'){depth--;if(depth===0){end=i;break;}}}
+            }
+            if(end!==-1){
+              const slice=raw.slice(m.index,end+1);
+              if(slice!==raw)candidates.push(slice);
+            }
+          }
+        }
         const packets=[];
         for(const candidate of candidates){
           try{
